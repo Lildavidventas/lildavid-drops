@@ -156,7 +156,8 @@ if(detailRoot){
     detailRoot.querySelectorAll('[data-gallery-index]').forEach(button=>button.addEventListener('click',()=>showGalleryImage(Number(button.dataset.galleryIndex))));
     detailRoot.querySelectorAll('[data-gallery-nav]').forEach(button=>button.addEventListener('click',()=>showGalleryImage(galleryIndex+(button.dataset.galleryNav==='next'?1:-1))));
 
-    addButton.addEventListener('click',()=>{
+    addButton.addEventListener('click',event=>{
+      event.stopPropagation();
       const moneyText = money(product.price);
       const message = t.whatsapp.orderMsg(product.name, selected, moneyText, product.category);
       window.dispatchEvent(new CustomEvent('open-whatsapp-picker',{detail:{message}}));

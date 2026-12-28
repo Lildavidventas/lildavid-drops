@@ -22,6 +22,7 @@
     const defaultMsg = getT().whatsapp.defaultMsg;
     radar.dataset.message=message||defaultMsg;
     radar.classList.add('is-open');
+    radar.querySelector('.whatsapp-radar-toggle')?.setAttribute('aria-expanded','true');
     radar.querySelector('.whatsapp-radar-toggle')?.focus();
   };
   window.openWhatsAppPicker=openPicker;
@@ -82,7 +83,7 @@
           const open=radar.classList.toggle('is-open');
           radar.querySelector('.whatsapp-radar-toggle').setAttribute('aria-expanded',String(open));
         });
-        document.addEventListener('click',event=>{if(!radar.contains(event.target)){radar.classList.remove('is-open');radar.querySelector('.whatsapp-radar-toggle').setAttribute('aria-expanded','false')}});
+        document.addEventListener('click',event=>{if(!radar.contains(event.target)&&!event.target.closest('.whatsapp-buy, .detail-add')){radar.classList.remove('is-open');radar.querySelector('.whatsapp-radar-toggle').setAttribute('aria-expanded','false')}});
         document.body.append(radar);
       }
       renderRadarMenu(radar,t);
