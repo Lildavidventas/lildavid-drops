@@ -5,99 +5,82 @@
   const getLang = () => (window.RITMO_I18N && window.RITMO_I18N.getLang()) || 'es';
   const isEn = () => getLang() === 'en';
 
-  const closeAllDrawers = () => {
-    document.getElementById('end-drawer-backdrop')?.classList.remove('open');
-    document.querySelectorAll('.end-drawer').forEach(d => d.classList.remove('open'));
+  const closeDrawer = () => {
+    document.getElementById('mf-drawer-backdrop')?.classList.remove('open');
+    document.getElementById('mf-mobile-drawer')?.classList.remove('open');
   };
 
-  const openDrawer = drawerId => {
-    closeAllDrawers();
-    document.getElementById('end-drawer-backdrop')?.classList.add('open');
-    document.getElementById(drawerId)?.classList.add('open');
+  const openDrawer = () => {
+    document.getElementById('mf-drawer-backdrop')?.classList.add('open');
+    document.getElementById('mf-mobile-drawer')?.classList.add('open');
   };
+
+  const marqueeHtml = (items) => `
+    <div class="mf-marquee">
+      <div class="mf-marquee-track">
+        ${[...items, ...items, ...items].map((txt, idx) => {
+          const cls = idx % 3 === 0 ? 'mf-mq-solid' : (idx % 3 === 1 ? 'mf-mq-outline' : 'mf-mq-teal');
+          return `<span class="${cls}">${txt}</span>`;
+        }).join('')}
+      </div>
+    </div>`;
+
+  function applyDataEnTranslations(en) {
+    document.querySelectorAll('[data-en]').forEach(el => {
+      if (!el.dataset.es) el.dataset.es = el.innerHTML;
+      el.innerHTML = en ? el.dataset.en : el.dataset.es;
+    });
+  }
 
   function renderHeaderAndFooter() {
     const en = isEn();
     const navItems = [
-      { href: 'ofertas.html', label: en ? 'Sale' : 'Ofertas', sale: true },
-      { href: 'novedades.html', label: en ? 'New In' : 'Novedades' },
-      { href: 'hombre.html', label: en ? 'Men' : 'Hombre' },
-      { href: 'mujer.html', label: en ? 'Women' : 'Mujer' },
-      { href: 'ninos.html', label: en ? 'Kids' : 'Niños' },
-      { href: 'editorial.html', label: 'Editorial' },
-      { href: 'tiendas.html', label: en ? 'Stores' : 'Tiendas' }
+      { href: 'novedades.html', label: en ? 'NEW IN' : 'NOVEDADES' },
+      { href: 'hombre.html', label: en ? 'MEN' : 'HOMBRE' },
+      { href: 'mujer.html', label: en ? 'WOMEN' : 'MUJER' },
+      { href: 'ninos.html', label: en ? 'KIDS' : 'NIÑOS' },
+      { href: 'ofertas.html', label: en ? 'SALE' : 'OFERTAS' },
+      { href: 'editorial.html', label: 'EDITORIAL' },
+      { href: 'tiendas.html', label: en ? 'STORES' : 'TIENDAS' }
     ];
 
-    const tickerItems = en
-      ? ['NEW IN: JORDAN RETRO 4, AIR JORDAN 1 & NIKE ARCHIVE', 'DIRECT WHATSAPP ORDERS: USA & PERÚ SHIPPING', 'CURATED SNEAKER CATALOG 2026', 'EXTRA SELECTION IN SALE']
-      : ['NOVEDADES: JORDAN RETRO 4, AIR JORDAN 1 Y ARCHIVO NIKE', 'PEDIDOS DIRECTOS POR WHATSAPP: ENVÍOS USA Y PERÚ', 'CATÁLOGO CURADO DE SNEAKERS 2026', 'SELECCIÓN ESPECIAL EN OFERTAS'];
+    const topMarquee = en
+      ? ['SHIPPING ACROSS PERÚ & USA DIRECT IMPORT', '100% AUTHENTIC DEADSTOCK SNEAKERS', 'ORDER DIRECTLY VIA WHATSAPP']
+      : ['ENVÍOS A TODO EL PERÚ · IMPORTACIÓN DIRECTA USA', 'ZAPATILLAS 100% AUTÉNTICAS EN CAJA ORIGINAL', 'PEDIDOS DIRECTOS POR WHATSAPP'];
+
+    const bottomMarquee = en
+      ? ['THE REAL ARCHIVE', '100% AUTHENTIC', 'JORDAN & NIKE']
+      : ['LA VERDADERA MERCA', '100% AUTÉNTICO', 'JORDAN & NIKE'];
 
     const siteHeader = document.getElementById('site-header');
     if (siteHeader) {
       siteHeader.innerHTML = `
-        <div class="end-ticker" aria-label="Promotions">
-          <div class="end-ticker-track">
-            ${[...tickerItems, ...tickerItems].map((txt, idx) => `<span>${txt}</span>${idx < 7 ? '<span class="end-ticker-dot">·</span>' : ''}`).join('')}
-          </div>
-        </div>
-        <header class="end-header" id="end-main-header">
-          <div class="end-header-inner">
-            <div class="end-header-left">
-              <button type="button" class="end-menu-btn" id="end-mobile-menu-btn" aria-label="${en ? 'Open menu' : 'Abrir menú'}">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        ${marqueeHtml(topMarquee)}
+        <header class="mf-header">
+          <div class="mf-header-inner">
+            <a href="index.html" class="mf-logo" aria-label="Lil David Drops">
+              <img src="assets/logo.png?v=20261206" alt="Lil David" />
+            </a>
+            <nav class="mf-nav" aria-label="${en ? 'Primary navigation' : 'Navegación principal'}">
+              ${navItems.map(item => `<a href="${item.href}" class="mf-nav-link ${current === item.href ? 'active' : ''}">${item.label}</a>`).join('')}
+            </nav>
+            <div class="mf-header-right">
+              <div class="mf-search-wrap">
+                <form class="mf-search-form" role="search" action="novedades.html">
+                  <label class="sr-only" for="mf-search-input">${en ? 'Search' : 'Buscar'}</label>
+                  <input id="mf-search-input" name="q" type="search" autocomplete="off" placeholder="${en ? 'Search model...' : 'Buscar modelo...'}" value="${searchQuery}">
+                  <button type="submit" aria-label="${en ? 'Search' : 'Buscar'}">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  </button>
+                </form>
+              </div>
+              <div class="mf-lang-pills" role="group" aria-label="Language & Currency">
+                <button type="button" class="mf-lang-pill ${!en ? 'active' : ''}" data-lang-btn="es">PE · S/</button>
+                <button type="button" class="mf-lang-pill ${en ? 'active' : ''}" data-lang-btn="en">US · $</button>
+              </div>
+              <button type="button" class="mf-menu-btn" id="mf-mobile-menu-btn" aria-label="${en ? 'Menu' : 'Menú'}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
               </button>
-              <nav class="end-nav" aria-label="${en ? 'Primary navigation' : 'Navegación principal'}">
-                ${navItems.map(item => `<a href="${item.href}" class="end-nav-link ${item.sale ? 'is-sale' : ''} ${current === item.href ? 'active' : ''}" data-megamenu-trigger>${item.label}</a>`).join('')}
-              </nav>
-            </div>
-            <a href="index.html" class="end-logo" aria-label="Lil David Drops"><img src="assets/logo.png?v=20261206" alt="Lil David" /></a>
-            <div class="end-header-right">
-              <form class="end-search-form" role="search" action="novedades.html">
-                <label class="sr-only" for="end-search-input">${en ? 'Search' : 'Buscar'}</label>
-                <input id="end-search-input" name="q" type="search" autocomplete="off" placeholder="${en ? 'Search' : 'Buscar'}" value="${searchQuery}">
-                <button type="submit" aria-label="${en ? 'Search' : 'Buscar'}">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                </button>
-              </form>
-              <div class="end-lang-pills" role="group" aria-label="Language & Currency">
-                <button type="button" class="end-lang-pill ${!en ? 'active' : ''}" data-lang-btn="es">PE · S/</button>
-                <button type="button" class="end-lang-pill ${en ? 'active' : ''}" data-lang-btn="en">US · $</button>
-              </div>
-            </div>
-          </div>
-          <div class="end-megamenu" id="end-megamenu">
-            <div class="end-container end-megamenu-grid">
-              <div>
-                <h4>${en ? 'HIGHLIGHTS' : 'DESTACADOS'}</h4>
-                <ul>
-                  <li><a href="novedades.html">${en ? 'New Arrivals' : 'Nuevos Ingresos'}</a></li>
-                  <li><a href="novedades.html?filter=exclusive">${en ? 'Exclusive Drops' : 'Drops Exclusivos'}</a></li>
-                  <li><a href="ofertas.html">${en ? 'Sale Selection' : 'Selección en Oferta'}</a></li>
-                  <li><a href="editorial.html">${en ? 'Editorial & Features' : 'Editorial y Lookbooks'}</a></li>
-                </ul>
-              </div>
-              <div>
-                <h4>${en ? 'SILHOUETTES' : 'SILUETAS'}</h4>
-                <ul>
-                  <li><a href="novedades.html?q=Jordan%204">Air Jordan 4</a></li>
-                  <li><a href="novedades.html?q=Jordan%201">Air Jordan 1</a></li>
-                  <li><a href="novedades.html?q=Air%20Force">Nike Air Force 1</a></li>
-                  <li><a href="novedades.html?q=Air%20Max">Nike Air Max</a></li>
-                </ul>
-              </div>
-              <div>
-                <h4>${en ? 'SHOP BY' : 'CATEGORÍAS'}</h4>
-                <ul>
-                  <li><a href="hombre.html">${en ? 'Menswear Footwear' : 'Calzado Hombre'}</a></li>
-                  <li><a href="mujer.html">${en ? 'Womenswear Footwear' : 'Calzado Mujer'}</a></li>
-                  <li><a href="ninos.html">${en ? 'Kids & GS' : 'Niños y GS'}</a></li>
-                  <li><a href="tiendas.html">${en ? 'Stores & Contact' : 'Tiendas y Contacto'}</a></li>
-                </ul>
-              </div>
-              <a href="novedades.html" class="end-megamenu-feature">
-                <img src="assets/jordan-4-amazonas-product.webp" alt="Featured Release">
-                <span>${en ? 'EXPLORE THE ARCHIVE →' : 'EXPLORAR EL ARCHIVO →'}</span>
-              </a>
             </div>
           </div>
         </header>
@@ -107,91 +90,72 @@
     const siteFooter = document.getElementById('site-footer');
     if (siteFooter) {
       siteFooter.innerHTML = `
-        <footer class="end-footer">
-          <div class="end-container">
-            <div class="end-footer-cols" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));">
-              <div class="end-footer-col">
-                <h4>${en ? 'CATALOG' : 'CATÁLOGO'}</h4>
-                <ul>
-                  <li><a href="novedades.html">${en ? 'New Arrivals' : 'Novedades'}</a></li>
-                  <li><a href="hombre.html">${en ? 'Men' : 'Hombre'}</a></li>
-                  <li><a href="mujer.html">${en ? 'Women' : 'Mujer'}</a></li>
-                  <li><a href="ninos.html">${en ? 'Kids & GS' : 'Niños y GS'}</a></li>
-                  <li><a href="ofertas.html">${en ? 'Sale' : 'Ofertas'}</a></li>
-                </ul>
-              </div>
-              <div class="end-footer-col">
-                <h4>${en ? 'INFORMATION' : 'INFORMACIÓN'}</h4>
-                <ul>
-                  <li><a href="editorial.html">Editorial</a></li>
-                  <li><a href="tiendas.html">${en ? 'Stores & Shipping' : 'Tiendas y Envíos'}</a></li>
-                  <li><a href="novedades.html?filter=exclusive">${en ? 'Exclusive Drops' : 'Drops Exclusivos'}</a></li>
-                </ul>
-              </div>
-              <div class="end-footer-col">
-                <h4>${en ? 'DIRECT WHATSAPP' : 'WHATSAPP DIRECTO'}</h4>
-                <ul>
-                  <li><a href="https://wa.me/13017933122" target="_blank" rel="noopener">USA: +1 (301) 793-3122</a></li>
-                  <li><a href="https://wa.me/51940640679" target="_blank" rel="noopener">Perú: +51 940 640 679</a></li>
-                </ul>
-              </div>
+        ${marqueeHtml(bottomMarquee)}
+        <footer class="mf-footer">
+          <div class="mf-footer-grid">
+            <div class="mf-footer-col">
+              <h4>${en ? 'CATALOG' : 'CATÁLOGO'}</h4>
+              <ul>
+                <li><a href="novedades.html">${en ? 'New Arrivals' : 'Nuevos Ingresos'}</a></li>
+                <li><a href="hombre.html">${en ? 'Men' : 'Hombre'}</a></li>
+                <li><a href="mujer.html">${en ? 'Women' : 'Mujer'}</a></li>
+                <li><a href="ninos.html">${en ? 'Kids & GS' : 'Niños & GS'}</a></li>
+                <li><a href="ofertas.html">${en ? 'Sale' : 'Ofertas'}</a></li>
+              </ul>
             </div>
-            <div class="end-footer-bottom">
-              <div class="end-footer-legal">
-                <span class="end-footer-wordmark"><img src="assets/logo.png?v=20261206" alt="Lil David" /></span>
-                <span>${en ? '100% Authentic Deadstock Sneakers · USA & Perú' : 'Zapatillas 100% Auténticas en Caja Original · USA y Perú'}</span>
-              </div>
-              <div class="end-footer-right">
-                <div class="end-lang-pills" role="group" aria-label="Language & Currency">
-                  <button type="button" class="end-lang-pill ${!en ? 'active' : ''}" data-lang-btn="es">PE · PEN (S/)</button>
-                  <button type="button" class="end-lang-pill ${en ? 'active' : ''}" data-lang-btn="en">US · USD ($)</button>
-                </div>
-                <span>© 2026 LIL DAVID DROPS</span>
-              </div>
+            <div class="mf-footer-col">
+              <h4>${en ? 'INFORMATION' : 'INFORMACIÓN'}</h4>
+              <ul>
+                <li><a href="editorial.html">Editorial</a></li>
+                <li><a href="tiendas.html">${en ? 'Stores & Shipping' : 'Tiendas y Envíos'}</a></li>
+                <li><a href="novedades.html?filter=exclusive">${en ? 'Exclusive Drops' : 'Drops Exclusivos'}</a></li>
+              </ul>
             </div>
+            <div class="mf-footer-col mf-footer-center">
+              <img src="assets/logo.png?v=20261206" alt="Lil David" />
+              <span style="font-size:12px;color:#AAAAAA;">${en ? 'Direct Concierge · USA & Perú' : 'Atención Directa · USA & Perú'}</span>
+              <a href="https://wa.me/51940640679" target="_blank" rel="noopener" class="mf-footer-phone">+51 940-640-679</a>
+              <a href="https://wa.me/13017933122" target="_blank" rel="noopener" style="font-size:12px;color:#CCCCCC;">USA: +1 (301) 793-3122</a>
+            </div>
+            <div class="mf-footer-col">
+              <h4>${en ? 'CURRENCY & LANGUAGE' : 'IDIOMA Y MONEDA'}</h4>
+              <div class="mf-lang-pills" role="group" aria-label="Language & Currency" style="margin-bottom:14px;">
+                <button type="button" class="mf-lang-pill ${!en ? 'active' : ''}" data-lang-btn="es">PE · PEN (S/)</button>
+                <button type="button" class="mf-lang-pill ${en ? 'active' : ''}" data-lang-btn="en">US · USD ($)</button>
+              </div>
+              <p style="margin:0;font-size:12px;color:#888888;">${en ? '100% Authentic Deadstock Sneakers in original box.' : 'Zapatillas 100% auténticas nuevas en caja original.'}</p>
+            </div>
+          </div>
+          <div class="mf-footer-bottom">
+            <span>Copyright © 2026 LIL DAVID DROPS. ${en ? 'All rights reserved.' : 'Todos los derechos reservados.'}</span>
+            <span>JORDAN · NIKE · STREETWEAR ARCHIVE</span>
           </div>
         </footer>
       `;
     }
 
-    if (!document.getElementById('end-drawer-backdrop')) {
+    if (!document.getElementById('mf-drawer-backdrop')) {
       document.body.insertAdjacentHTML('beforeend', `
-        <div class="end-drawer-backdrop" id="end-drawer-backdrop"></div>
-        <aside class="end-drawer is-left" id="end-mobile-drawer" aria-label="Menu">
-          <div class="end-drawer-head">
-            <span class="end-footer-wordmark"><img src="assets/logo.png?v=20261206" alt="Lil David" /></span>
-            <button type="button" class="end-drawer-close" data-close-drawer>&times;</button>
+        <div class="mf-drawer-backdrop" id="mf-drawer-backdrop"></div>
+        <aside class="mf-drawer" id="mf-mobile-drawer" aria-label="Menu">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+            <img src="assets/logo.png?v=20261206" alt="Lil David" style="height:36px;width:auto;" />
+            <button type="button" id="mf-close-drawer" style="border:0;background:transparent;color:#fff;font-size:26px;cursor:pointer;">&times;</button>
           </div>
-          <div class="end-drawer-body">
-            <form class="end-search-form" style="display:flex;width:100%;margin-bottom:20px;" role="search" action="novedades.html">
-              <input name="q" type="search" placeholder="${en ? 'Search' : 'Buscar'}" value="${searchQuery}">
-              <button type="submit" aria-label="Search">⌕</button>
-            </form>
-            <nav style="display:flex;flex-direction:column;gap:14px;">
-              ${navItems.map(item => `<a href="${item.href}" style="font-size:15px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;${item.sale ? 'color:var(--color-sale);' : ''}">${item.label}</a>`).join('')}
-            </nav>
-          </div>
+          <form class="mf-search-form" style="width:100%;margin-bottom:20px;position:relative;" role="search" action="novedades.html">
+            <input name="q" type="search" placeholder="${en ? 'Search model...' : 'Buscar modelo...'}" value="${searchQuery}">
+            <button type="submit" aria-label="Search">⌕</button>
+          </form>
+          <nav style="display:flex;flex-direction:column;gap:14px;">
+            ${navItems.map(item => `<a href="${item.href}" class="mf-nav-link" style="font-size:14px;">${item.label}</a>`).join('')}
+          </nav>
         </aside>
       `);
     }
 
-    const header = document.getElementById('end-main-header');
-    if (header) {
-      let menuTimer;
-      header.querySelectorAll('[data-megamenu-trigger]').forEach(link => {
-        link.addEventListener('mouseenter', () => {
-          clearTimeout(menuTimer);
-          header.classList.add('megamenu-open');
-        });
-      });
-      header.addEventListener('mouseleave', () => {
-        menuTimer = setTimeout(() => header.classList.remove('megamenu-open'), 120);
-      });
-    }
-
-    document.getElementById('end-mobile-menu-btn')?.addEventListener('click', () => openDrawer('end-mobile-drawer'));
-    document.getElementById('end-drawer-backdrop')?.addEventListener('click', closeAllDrawers);
-    document.querySelectorAll('[data-close-drawer]').forEach(btn => btn.addEventListener('click', closeAllDrawers));
+    document.getElementById('mf-mobile-menu-btn')?.addEventListener('click', openDrawer);
+    document.getElementById('mf-drawer-backdrop')?.addEventListener('click', closeDrawer);
+    document.getElementById('mf-close-drawer')?.addEventListener('click', closeDrawer);
 
     document.querySelectorAll('[data-lang-btn]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -202,19 +166,12 @@
     applyDataEnTranslations(en);
   }
 
-  function applyDataEnTranslations(en) {
-    document.querySelectorAll('[data-en]').forEach(el => {
-      if (!el.dataset.es) el.dataset.es = el.innerHTML;
-      el.innerHTML = en ? el.dataset.en : el.dataset.es;
-    });
-  }
-
   renderHeaderAndFooter();
   window.addEventListener('languagechange', renderHeaderAndFooter);
 
   if (!document.querySelector('script[src*="search.js"]')) {
     const s = document.createElement('script');
-    s.src = 'js/search.js?v=20261229-clean';
+    s.src = 'js/search.js?v=20261229-mafia';
     document.head.append(s);
   }
 })();

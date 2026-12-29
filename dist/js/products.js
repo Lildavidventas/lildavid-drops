@@ -132,33 +132,35 @@ const detailUrl=p=>`producto.html?id=${inventory.indexOf(p)}`;
 document.dispatchEvent(new Event('inventoryready'));
 window.renderEndProductCard = (p, opts = {}) => {
   const isEn = window.RITMO_I18N && window.RITMO_I18N.getLang() === 'en';
-  const pIndex = inventory.indexOf(p);
   const isSale = Boolean(opts.isSale);
   const isExclusive = exclusiveProducts.has(p.name);
   const originalPrice = isSale && p.price ? Math.round(p.price * 1.25) : null;
 
   let badgeHtml = '';
   if (isSale && p.price) {
-    badgeHtml = `<span class="end-card-badge is-sale">-20%</span>`;
+    badgeHtml = `<span class="mf-badge is-sale">-20% OFF</span>`;
   } else if (isExclusive) {
-    badgeHtml = `<span class="end-card-badge">${isEn ? 'EXCLUSIVE' : 'EXCLUSIVO'}</span>`;
+    badgeHtml = `<span class="mf-badge">${isEn ? 'EXCLUSIVE' : 'EXCLUSIVO'}</span>`;
   } else if (p.price === null) {
-    badgeHtml = `<span class="end-card-badge">${isEn ? 'INQUIRE' : 'CONSULTAR'}</span>`;
+    badgeHtml = `<span class="mf-badge">${isEn ? 'INQUIRE' : 'CONSULTAR'}</span>`;
   }
 
   return `
-    <article class="end-product-card" data-product-index="${pIndex}">
-      <div class="end-product-media">
+    <article class="mf-product-card">
+      <div class="mf-product-media">
         ${badgeHtml}
         <a href="${detailUrl(p)}">
           <img src="assets/${p.image}?v=20261221-v4" alt="${p.name}" loading="lazy">
         </a>
       </div>
-      <div class="end-product-info">
-        <h3 class="end-product-title"><a href="${detailUrl(p)}">${p.name}</a></h3>
-        <p class="end-product-colorway">${p.category} · ${p.audience}</p>
-        <div class="end-product-price">
-          ${originalPrice ? `<span class="price-old">${money(originalPrice)}</span><span class="price-sale">${money(p.price)}</span>` : `<span>${money(p.price)}</span>`}
+      <div class="mf-product-caption">
+        <h3 class="mf-product-title"><a href="${detailUrl(p)}">${p.name}</a></h3>
+        <p class="mf-product-cats">${p.audience}, ${p.category}</p>
+        <div class="mf-product-price-row">
+          <div class="mf-product-price">
+            ${originalPrice ? `<span class="price-old">${money(originalPrice)}</span><span class="price-sale">${money(p.price)}</span>` : `<span>${money(p.price)}</span>`}
+          </div>
+          <a href="${detailUrl(p)}" class="mf-product-action">${isEn ? 'SELECT OPTIONS →' : 'VER OPCIONES →'}</a>
         </div>
       </div>
     </article>`;
@@ -171,61 +173,61 @@ if (grid) {
     const categories = [...new Set(inventory.map(p => p.category))];
     const sizesList = ['35', '36', '37', '38', '39', '40', '41', '42', '43'];
     sidebarEl.innerHTML = `
-      <div class="end-facet is-open">
-        <button type="button" class="end-facet-trigger"><span>MARCA / BRAND</span><span>−</span></button>
-        <div class="end-facet-body">
-          <div class="end-facet-list">
-            <button type="button" class="end-facet-option active" data-facet-group="brand" data-facet-val="all">Todos / All</button>
-            <button type="button" class="end-facet-option" data-facet-group="brand" data-facet-val="brand-jordan">Jordan</button>
-            <button type="button" class="end-facet-option" data-facet-group="brand" data-facet-val="brand-nike">Nike</button>
-            <button type="button" class="end-facet-option" data-facet-group="brand" data-facet-val="brand-airforce">Air Force 1</button>
-            <button type="button" class="end-facet-option" data-facet-group="brand" data-facet-val="brand-airmax">Air Max</button>
+      <div class="mf-facet is-open">
+        <button type="button" class="mf-facet-trigger"><span>MARCA / BRAND</span><span>−</span></button>
+        <div class="mf-facet-body">
+          <div class="mf-facet-list">
+            <button type="button" class="mf-facet-option active" data-facet-group="brand" data-facet-val="all">Todos / All</button>
+            <button type="button" class="mf-facet-option" data-facet-group="brand" data-facet-val="brand-jordan">Jordan</button>
+            <button type="button" class="mf-facet-option" data-facet-group="brand" data-facet-val="brand-nike">Nike</button>
+            <button type="button" class="mf-facet-option" data-facet-group="brand" data-facet-val="brand-airforce">Air Force 1</button>
+            <button type="button" class="mf-facet-option" data-facet-group="brand" data-facet-val="brand-airmax">Air Max</button>
           </div>
         </div>
       </div>
-      <div class="end-facet is-open">
-        <button type="button" class="end-facet-trigger"><span>GÉNERO / GENDER</span><span>−</span></button>
-        <div class="end-facet-body">
-          <div class="end-facet-list">
-            <button type="button" class="end-facet-option active" data-facet-group="gender" data-facet-val="all">Todos / All</button>
-            <button type="button" class="end-facet-option" data-facet-group="gender" data-facet-val="Hombre">Hombre / Men</button>
-            <button type="button" class="end-facet-option" data-facet-group="gender" data-facet-val="Mujer">Mujer / Women</button>
-            <button type="button" class="end-facet-option" data-facet-group="gender" data-facet-val="Unisex">Unisex</button>
-            <button type="button" class="end-facet-option" data-facet-group="gender" data-facet-val="GS">Niños / GS</button>
+      <div class="mf-facet is-open">
+        <button type="button" class="mf-facet-trigger"><span>GÉNERO / GENDER</span><span>−</span></button>
+        <div class="mf-facet-body">
+          <div class="mf-facet-list">
+            <button type="button" class="mf-facet-option active" data-facet-group="gender" data-facet-val="all">Todos / All</button>
+            <button type="button" class="mf-facet-option" data-facet-group="gender" data-facet-val="Hombre">Hombre / Men</button>
+            <button type="button" class="mf-facet-option" data-facet-group="gender" data-facet-val="Mujer">Mujer / Women</button>
+            <button type="button" class="mf-facet-option" data-facet-group="gender" data-facet-val="Unisex">Unisex</button>
+            <button type="button" class="mf-facet-option" data-facet-group="gender" data-facet-val="GS">Niños / GS</button>
           </div>
         </div>
       </div>
-      <div class="end-facet">
-        <button type="button" class="end-facet-trigger"><span>SILUETA / CATEGORY</span><span>+</span></button>
-        <div class="end-facet-body">
-          <div class="end-facet-list">
-            <button type="button" class="end-facet-option active" data-facet-group="category" data-facet-val="all">Todas / All</button>
-            ${categories.map(c => `<button type="button" class="end-facet-option" data-facet-group="category" data-facet-val="${c}">${c}</button>`).join('')}
+      <div class="mf-facet">
+        <button type="button" class="mf-facet-trigger"><span>CATEGORÍAS</span><span>+</span></button>
+        <div class="mf-facet-body">
+          <div class="mf-facet-list">
+            <button type="button" class="mf-facet-option active" data-facet-group="category" data-facet-val="all">Todas / All</button>
+            ${categories.map(c => `<button type="button" class="mf-facet-option" data-facet-group="category" data-facet-val="${c}">${c}</button>`).join('')}
           </div>
         </div>
       </div>
-      <div class="end-facet">
-        <button type="button" class="end-facet-trigger"><span>TALLA EU / SIZE</span><span>+</span></button>
-        <div class="end-facet-body">
-          <div class="end-facet-sizes">
-            <button type="button" class="end-facet-size-btn active" data-facet-group="size" data-facet-val="all">ALL</button>
-            ${sizesList.map(s => `<button type="button" class="end-facet-size-btn" data-facet-group="size" data-facet-val="${s}">${s}</button>`).join('')}
+      <div class="mf-facet">
+        <button type="button" class="mf-facet-trigger"><span>TALLAS EU</span><span>+</span></button>
+        <div class="mf-facet-body">
+          <div class="mf-facet-sizes">
+            <button type="button" class="mf-facet-size-btn active" data-facet-group="size" data-facet-val="all">ALL</button>
+            ${sizesList.map(s => `<button type="button" class="mf-facet-size-btn" data-facet-group="size" data-facet-val="${s}">${s}</button>`).join('')}
           </div>
         </div>
       </div>
-      <div class="end-facet">
-        <button type="button" class="end-facet-trigger"><span>PRECIO / PRICE</span><span>+</span></button>
-        <div class="end-facet-body">
-          <div class="end-facet-list">
-            <button type="button" class="end-facet-option active" data-facet-group="price" data-facet-val="all">Todos / All</button>
-            <button type="button" class="end-facet-option" data-facet-group="price" data-facet-val="under-600">Menos de S/ 600</button>
-            <button type="button" class="end-facet-option" data-facet-group="price" data-facet-val="600-900">S/ 600 – S/ 900</button>
-            <button type="button" class="end-facet-option" data-facet-group="price" data-facet-val="over-900">Más de S/ 900</button>
-            <button type="button" class="end-facet-option" data-facet-group="price" data-facet-val="consult">Por consultar</button>
+      <div class="mf-facet">
+        <button type="button" class="mf-facet-trigger"><span>PRECIO</span><span>+</span></button>
+        <div class="mf-facet-body">
+          <div class="mf-facet-list">
+            <button type="button" class="mf-facet-option active" data-facet-group="price" data-facet-val="all">Todos / All</button>
+            <button type="button" class="mf-facet-option" data-facet-group="price" data-facet-val="under-600">Menos de S/ 600</button>
+            <button type="button" class="mf-facet-option" data-facet-group="price" data-facet-val="600-900">S/ 600 – S/ 900</button>
+            <button type="button" class="mf-facet-option" data-facet-group="price" data-facet-val="over-900">Más de S/ 900</button>
+            <button type="button" class="mf-facet-option" data-facet-group="price" data-facet-val="consult">Por consultar</button>
           </div>
         </div>
       </div>
-      <button type="button" class="end-clear-filters" id="end-clear-filters">LIMPIAR FILTROS</button>
+      <button type="button" class="mf-btn-outline" id="end-clear-filters" style="width:100%;justify-content:center;margin-top:14px;">LIMPIAR FILTROS</button>
     `;
   }
 
@@ -309,8 +311,8 @@ if (grid) {
     const isEn = window.RITMO_I18N && window.RITMO_I18N.getLang() === 'en';
     if (countEl) {
       countEl.textContent = items.length
-        ? (isEn ? `1 - ${items.length} OUT OF ${baseProducts.length} RESULTS` : `1 - ${items.length} DE ${baseProducts.length} RESULTADOS`)
-        : (isEn ? '0 RESULTS' : '0 RESULTADOS');
+        ? (isEn ? `Showing 1–${items.length} of ${baseProducts.length} results` : `Mostrando 1–${items.length} de ${baseProducts.length} resultados`)
+        : (isEn ? '0 results' : '0 resultados');
     }
 
     grid.innerHTML = items.length
@@ -319,9 +321,9 @@ if (grid) {
   };
 
   // Facet accordions
-  document.querySelectorAll('.end-facet-trigger').forEach(btn => {
+  document.querySelectorAll('.mf-facet-trigger').forEach(btn => {
     btn.addEventListener('click', () => {
-      const facet = btn.closest('.end-facet');
+      const facet = btn.closest('.mf-facet');
       const open = facet.classList.toggle('is-open');
       const sign = btn.querySelector('span:last-child');
       if (sign) sign.textContent = open ? '−' : '+';

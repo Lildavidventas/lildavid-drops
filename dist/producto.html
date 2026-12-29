@@ -4,65 +4,50 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="description" content="Detalle, precio y tallas disponibles en Lil David Drops." />
-    <title>Detalle de producto — LIL DAVID.</title>
-    <link rel="stylesheet" href="css/end-theme.css?v=20261229" />
+    <title>Detalle de producto — Lil David Drops</title>
+    <link rel="stylesheet" href="css/mafia-theme.css?v=20261229" />
   </head>
   <body>
     <div id="site-header"></div>
     <main>
-      <div class="end-container">
-        <div class="end-pdp-wrap">
-          <section id="product-detail" aria-live="polite"></section>
-        </div>
-
-        <section class="end-section" style="border-top:1px solid var(--color-border);">
-          <div class="end-section-head">
-            <h2 class="end-section-title" data-en="YOU MIGHT ALSO LIKE">TAMBIÉN TE PUEDE GUSTAR</h2>
-            <a href="novedades.html" class="end-section-link" data-en="VIEW ALL">VER TODO</a>
-          </div>
-          <div class="end-carousel-wrap">
-            <div class="end-carousel-track" id="related-products"></div>
-          </div>
-        </section>
-
-        <div class="end-breadcrumbs" id="end-pdp-breadcrumb">
-          <a href="index.html">INICIO</a> / <a href="novedades.html">CATÁLOGO</a> / <span>DETALLE</span>
+      <div class="mf-pdp-breadcrumb-bar">
+        <div class="mf-breadcrumbs" id="mf-pdp-breadcrumb">
+          <a href="index.html" data-en="HOME">INICIO</a> / <a href="novedades.html" data-en="CATALOG">CATÁLOGO</a> / <span data-en="DETAIL">DETALLE</span>
         </div>
       </div>
+
+      <section id="product-detail" aria-live="polite"></section>
+
+      <section>
+        <div class="mf-section-head">
+          <h2 class="mf-display-heading is-teal-shadow" data-en="RELATED PRODUCTS">PRODUCTOS RELACIONADOS</h2>
+          <a href="novedades.html" class="mf-btn-outline" data-en="VIEW ALL →">VER TODOS →</a>
+        </div>
+        <div class="mf-carousel-wrap">
+          <div class="mf-carousel-track" id="related-products"></div>
+        </div>
+      </section>
     </main>
 
-    <!-- Zoom Modal -->
-    <div class="end-modal" id="end-zoom-modal" role="dialog" aria-modal="true" aria-label="Zoom">
-      <div class="end-modal-card" style="max-width:860px;background:var(--color-studio);text-align:center;">
-        <button type="button" class="end-modal-close" data-close-modal>&times;</button>
-        <img id="end-zoom-modal-img" src="" alt="Vista ampliada" style="max-height:78vh;margin:0 auto;object-fit:contain;mix-blend-mode:multiply;" />
-      </div>
-    </div>
-
     <!-- Size Guide Modal -->
-    <div class="end-modal" id="end-sizeguide-modal" role="dialog" aria-modal="true" aria-label="Guía de tallas">
-      <div class="end-modal-card" style="max-width:560px;">
-        <button type="button" class="end-modal-close" data-close-modal>&times;</button>
-        <h2 style="margin:0 0 12px;font-size:16px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;">GUÍA DE TALLAS / SIZE GUIDE (EU ↔ US)</h2>
-        <p style="margin:0 0 16px;font-size:13px;color:var(--color-graphite);">Equivalencia estándar para calzado Nike y Jordan.</p>
-        <table style="width:100%;border-collapse:collapse;font-size:13px;text-align:left;">
+    <div class="mf-modal" id="end-sizeguide-modal" role="dialog" aria-modal="true" aria-label="Guía de tallas">
+      <div class="mf-modal-card">
+        <button type="button" class="mf-modal-close" data-close-modal>&times;</button>
+        <h2 style="margin:0 0 10px;font-family:var(--font-display);font-size:18px;text-transform:uppercase;">GUÍA DE TALLAS / SIZE GUIDE (EU ↔ US)</h2>
+        <p style="margin:0 0 16px;font-size:13px;color:var(--text-light);">Equivalencia estándar para calzado Nike y Jordan.</p>
+        <table class="mf-specs-table">
           <thead>
-            <tr style="border-bottom:1px solid var(--color-brand);font-size:11px;text-transform:uppercase;letter-spacing:0.08em;">
-              <th style="padding:8px 6px;">EU</th>
-              <th style="padding:8px 6px;">US Men</th>
-              <th style="padding:8px 6px;">US Women / GS</th>
-              <th style="padding:8px 6px;">CM</th>
-            </tr>
+            <tr><th>EU</th><th>US Men</th><th>US Women / GS</th><th>CM</th></tr>
           </thead>
           <tbody>
-            <tr style="border-bottom:1px solid var(--color-border);"><td style="padding:8px 6px;">36</td><td style="padding:8px 6px;">4</td><td style="padding:8px 6px;">5.5 / 4Y</td><td style="padding:8px 6px;">23.0</td></tr>
-            <tr style="border-bottom:1px solid var(--color-border);"><td style="padding:8px 6px;">37.5</td><td style="padding:8px 6px;">5</td><td style="padding:8px 6px;">6.5 / 5Y</td><td style="padding:8px 6px;">23.5</td></tr>
-            <tr style="border-bottom:1px solid var(--color-border);"><td style="padding:8px 6px;">38</td><td style="padding:8px 6px;">5.5</td><td style="padding:8px 6px;">7 / 5.5Y</td><td style="padding:8px 6px;">24.0</td></tr>
-            <tr style="border-bottom:1px solid var(--color-border);"><td style="padding:8px 6px;">39</td><td style="padding:8px 6px;">6.5</td><td style="padding:8px 6px;">8 / 6.5Y</td><td style="padding:8px 6px;">24.5</td></tr>
-            <tr style="border-bottom:1px solid var(--color-border);"><td style="padding:8px 6px;">40</td><td style="padding:8px 6px;">7</td><td style="padding:8px 6px;">8.5 / 7Y</td><td style="padding:8px 6px;">25.0</td></tr>
-            <tr style="border-bottom:1px solid var(--color-border);"><td style="padding:8px 6px;">41</td><td style="padding:8px 6px;">8</td><td style="padding:8px 6px;">9.5</td><td style="padding:8px 6px;">26.0</td></tr>
-            <tr style="border-bottom:1px solid var(--color-border);"><td style="padding:8px 6px;">42</td><td style="padding:8px 6px;">8.5</td><td style="padding:8px 6px;">10</td><td style="padding:8px 6px;">26.5</td></tr>
-            <tr><td style="padding:8px 6px;">43</td><td style="padding:8px 6px;">9.5</td><td style="padding:8px 6px;">11</td><td style="padding:8px 6px;">27.5</td></tr>
+            <tr><td>36</td><td>4</td><td>5.5 / 4Y</td><td>23.0</td></tr>
+            <tr><td>37.5</td><td>5</td><td>6.5 / 5Y</td><td>23.5</td></tr>
+            <tr><td>38</td><td>5.5</td><td>7 / 5.5Y</td><td>24.0</td></tr>
+            <tr><td>39</td><td>6.5</td><td>8 / 6.5Y</td><td>24.5</td></tr>
+            <tr><td>40</td><td>7</td><td>8.5 / 7Y</td><td>25.0</td></tr>
+            <tr><td>41</td><td>8</td><td>9.5</td><td>26.0</td></tr>
+            <tr><td>42</td><td>8.5</td><td>10</td><td>26.5</td></tr>
+            <tr><td>43</td><td>9.5</td><td>11</td><td>27.5</td></tr>
           </tbody>
         </table>
       </div>
@@ -71,18 +56,18 @@
     <div id="site-footer"></div>
     <script>
       document.querySelectorAll('[data-close-modal]').forEach(btn => {
-        btn.addEventListener('click', () => btn.closest('.end-modal').classList.remove('open'));
+        btn.addEventListener('click', () => btn.closest('.mf-modal').classList.remove('open'));
       });
-      document.querySelectorAll('.end-modal').forEach(modal => {
+      document.querySelectorAll('.mf-modal').forEach(modal => {
         modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
       });
     </script>
     <script src="js/i18n.js?v=20261229"></script>
-    <script src="js/catalog.js?v=20261229-clean"></script>
+    <script src="js/catalog.js?v=20261229-mafia"></script>
     <script src="js/source-link-photos.js?v=20261221-v2"></script>
     <script src="js/viewer-360.js?v=20261221-v2"></script>
-    <script src="js/products.js?v=20261229-clean"></script>
+    <script src="js/products.js?v=20261229-mafia"></script>
     <script src="js/galleries.js?v=20261221-v2"></script>
-    <script src="js/product-detail.js?v=20261229-360"></script>
+    <script src="js/product-detail.js?v=20261229-mafia"></script>
   </body>
 </html>

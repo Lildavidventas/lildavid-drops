@@ -4,47 +4,35 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="description" content="Zapatillas para mujer en Lil David Drops — Jordan y Nike." />
-    <title>Mujer — LIL DAVID.</title>
-    <link rel="stylesheet" href="css/end-theme.css?v=20261229" />
+    <title>Mujer — Lil David Drops</title>
+    <link rel="stylesheet" href="css/mafia-theme.css?v=20261229" />
   </head>
   <body>
     <div id="site-header"></div>
     <main>
-      <div class="end-container">
-        <header class="end-plp-header">
-          <h1 class="end-plp-title" data-en="WOMEN'S FOOTWEAR">WOMEN'S FOOTWEAR / MUJER</h1>
-          <p class="end-plp-sub" data-en="Women's and unisex selection in Air Jordan 1, Air Jordan 3, Air Force 1 and Air Max.">Selección femenina y unisex en Air Jordan 1, Air Jordan 3, Air Force 1 y Air Max.</p>
-        </header>
-        <div class="end-plp-toolbar">
-          <div class="end-plp-toolbar-left">
-            <button type="button" class="end-filter-toggle-btn" id="end-filter-toggle">OCULTAR FILTROS</button>
-            <span class="end-result-count" id="catalog-count-display"></span>
-          </div>
-          <div class="end-plp-toolbar-right">
-            <select id="catalog-sort-select" class="end-sort-select" aria-label="Ordenar">
+      <div class="mf-plp-banner">
+        <h1 data-en="WOMEN">MUJER</h1>
+        <div class="mf-breadcrumbs"><a href="index.html" data-en="HOME">INICIO</a> / <span data-en="WOMEN">MUJER</span></div>
+      </div>
+      <div class="mf-plp-split">
+        <aside class="mf-sidebar" id="end-filters-sidebar" aria-label="Filtros"></aside>
+        <div>
+          <div class="mf-plp-toolbar">
+            <span class="mf-result-count" id="catalog-count-display"></span>
+            <select id="catalog-sort-select" class="mf-sort-select" aria-label="Ordenar">
               <option value="featured">ORDENAR: DESTACADOS</option>
               <option value="price-asc">PRECIO: MENOR A MAYOR</option>
               <option value="price-desc">PRECIO: MAYOR A MENOR</option>
             </select>
-            <div class="end-density-toggle" aria-label="Columnas">
-              <button type="button" class="active" data-density="4">4</button>
-              <button type="button" data-density="6">6</button>
-            </div>
           </div>
+          <div class="mf-product-grid" data-products="women"></div>
         </div>
-        <div class="end-plp-layout filters-open" id="end-plp-layout">
-          <aside class="end-filters-sidebar" id="end-filters-sidebar" aria-label="Filtros"></aside>
-          <div>
-            <div class="end-product-grid" data-products="women"></div>
-          </div>
-        </div>
-        <div class="end-breadcrumbs"><a href="index.html" data-en="HOME">INICIO</a> / <span data-en="WOMEN">MUJER</span></div>
       </div>
     </main>
     <div id="site-footer"></div>
     <script src="js/i18n.js?v=20261229"></script>
-    <script src="js/catalog.js?v=20261229"></script>
+    <script src="js/catalog.js?v=20261229-mafia"></script>
     <script src="js/source-link-photos.js?v=20261221-v2"></script>
-    <script src="js/products.js?v=20261229"></script>
+    <script src="js/products.js?v=20261229-mafia"></script>
   </body>
 </html>
