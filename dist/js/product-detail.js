@@ -1,195 +1,257 @@
-const detailRoot=document.querySelector('#product-detail');
+const detailRoot = document.querySelector('#product-detail');
 
-const expandSizes=label=>{
-  const sizes=[];
-  label.split('/').map(part=>part.trim()).forEach(part=>{
-    const range=part.match(/^(\d+(?:\.\d+)?)\s*[–-]\s*(\d+(?:\.\d+)?)$/);
-    if(range){
-      const start=Number(range[1]);
-      const end=Number(range[2]);
-      const step=Number.isInteger(start)&&Number.isInteger(end)?1:.5;
-      for(let size=start;size<=end;size+=step)sizes.push(String(size));
-    }else if(part){sizes.push(part)}
+const expandSizes = label => {
+  const sizes = [];
+  String(label || '').split('/').map(p => p.trim()).forEach(part => {
+    const range = part.match(/^(\d+(?:\.\d+)?)\s*[–-]\s*(\d+(?:\.\d+)?)$/);
+    if (range) {
+      const start = Number(range[1]);
+      const end = Number(range[2]);
+      const step = Number.isInteger(start) && Number.isInteger(end) ? 1 : 0.5;
+      for (let s = start; s <= end; s += step) sizes.push(String(s));
+    } else if (part && part !== 'CONSULTAR') {
+      sizes.push(part);
+    }
   });
   return [...new Set(sizes)];
 };
 
-const brandFor=product=>product.name.toLowerCase().includes('nike')?'Nike':'Jordan';
-const descriptionFor=product=>{
-  const lang = (window.RITMO_I18N && window.RITMO_I18N.getLang()) || 'es';
-  if (lang === 'en') {
-    return `${product.name} blends iconic street style with premium materials engineered for daily wear. This release is part of the Streetwar 2026 catalog and is available for ${product.audience.toLowerCase()} in selected sizes.`;
+const brandFor = product => product.name.toLowerCase().includes('nike') ? 'Nike' : 'Jordan';
+
+const descriptionFor = (product, isEn) => {
+  if (isEn) {
+    return `${product.name} blends iconic street style with premium materials engineered for daily wear. Part of the curated 2026 footwear archive, available for ${product.audience.toLowerCase()} in selected EU sizes.`;
   }
-  return `${product.name} combina una silueta urbana con una construcción pensada para uso diario. Este modelo forma parte del inventario Streetwar 2026 y está disponible para ${product.audience.toLowerCase()} en las tallas indicadas.`;
+  return `${product.name} combina una silueta urbana icónica con materiales seleccionados para uso diario. Forma parte del archivo 2026, disponible para ${product.audience.toLowerCase()} en las tallas EU indicadas.`;
 };
 
-if(detailRoot){
-  const requested=Number(new URLSearchParams(location.search).get('id'));
-  const id=Number.isInteger(requested)&&requested>=0&&requested<inventory.length?requested:0;
-  const product=inventory[id];
-  detailRoot.dataset.productId=id;
-  const sizes=expandSizes(product.sizes);
-  const hasListedSizes=sizes.length>0;
-  const brand=brandFor(product);
+if (detailRoot && typeof inventory !== 'undefined') {
+  const requested = Number(new URLSearchParams(location.search).get('id'));
+  const id = Number.isInteger(requested) && requested >= 0 && requested < inventory.length ? requested : 0;
+  const product = inventory[id];
+  const sizes = expandSizes(product.sizes);
+  const hasListedSizes = sizes.length > 0;
+  const brand = brandFor(product);
 
-  const getT = () => (window.RITMO_I18N && window.RITMO_I18N.getT()) || {
-    detail: {
-      breadcrumb: 'INICIO / CATÁLOGO / DETALLE',
-      availableForOrder: 'Disponible para pedido',
-      authTitle: 'STREETWAR',
-      authText: 'Producto seleccionado para nuestro catálogo 2026',
-      audienceLabel: 'ESTE MODELO ES',
-      unisexSub: 'Diseñado para mujer y hombre',
-      genderSub: 'Según el inventario Streetwar',
-      selectSize: 'SELECCIONA TU TALLA',
-      euSize: 'TALLA EU',
-      sizesInInventory: 'Tallas registradas en inventario:',
-      sizesPending: 'Tallas por confirmar. Escríbenos para consultar disponibilidad.',
-      btnSelectSize: 'SELECCIONA UNA TALLA',
-      btnInquire: 'CONSULTAR DISPONIBILIDAD',
-      btnBuyWhatsApp: 'COMPRAR POR WHATSAPP · EU',
-      whatsappNote: 'Elige Contacto 1 (USA) o Contacto 2 (PE) en el radar de WhatsApp.',
-      benefit1Title: 'Atención directa',
-      benefit1Text: 'Confirma stock, entrega y forma de pago con un asesor.',
-      benefit2Title: 'Pedido preparado',
-      benefit2Text: 'Enviaremos el modelo, precio y talla elegida.',
-      productDetails: 'DETALLES DEL PRODUCTO',
-      brand: 'MARCA',
-      silhouette: 'SILUETA',
-      model: 'MODELO',
-      code: 'CÓDIGO',
-      backToCatalog: '← VOLVER AL CATÁLOGO',
-      alsoLike: 'TAMBIÉN TE PUEDE GUSTAR',
-      moreLikeThis: 'MÁS COMO ESTO',
-      seeAll: 'VER TODO',
-      viewCount: 'TOMAS DEL MODELO',
-      referentialImage: 'IMAGEN REFERENCIAL DEL MODELO'
-    },
-    whatsapp: {
-      orderMsg: (name, size, price, cat) => `Hola Streetwar, quiero comprar este modelo:\n\n*${name}*\n${size?`Talla: *EU ${size}*`:'Talla: *Por confirmar*'}\nPrecio: *${price}*\nCategoría: ${cat}\n\n¿Está disponible?`
-    }
-  };
-
-  const gallery = (typeof sourceLinkPhotos !== 'undefined' && sourceLinkPhotos[id]?.length)
-    ? sourceLinkPhotos[id].slice(0, 8)
-    : (typeof galleries !== 'undefined' && galleries[id]?.length 
-        ? galleries[id].slice(0, 8) 
+  const rawGallery = (typeof sourceLinkPhotos !== 'undefined' && sourceLinkPhotos[id]?.length)
+    ? sourceLinkPhotos[id].slice(0, 6)
+    : (typeof galleries !== 'undefined' && galleries[id]?.length
+        ? galleries[id].slice(0, 6)
         : [product.image]);
-  let selected='';
-  let galleryIndex=0;
+  const gallery = rawGallery.filter(Boolean);
 
-  function renderDetailView() {
-    const t = getT();
-    const money = window.RITMO_I18N ? window.RITMO_I18N.formatPrice : (p => `S/ ${p.toLocaleString('es-PE')}`);
-    const audienceLabel = product.audience==='Mujer' ? (t.detail.audienceLabel === 'THIS MODEL IS' ? 'WOMEN' : 'PARA MUJER') : product.audience==='Hombre' ? (t.detail.audienceLabel === 'THIS MODEL IS' ? 'MEN' : 'PARA HOMBRE') : 'UNISEX';
+  let selectedSize = '';
 
-    document.title=`${product.name} — Lil David Drops | Lildavid`;
-    const metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc) {
-      metaDesc.setAttribute('content', `${product.name} (${product.sku || product.category}) disponible en Lil David Drops (Lildavid). Tallas, precio y pedido directo por WhatsApp.`);
-    }
+  const renderDetailView = () => {
+    const isEn = window.RITMO_I18N && window.RITMO_I18N.getLang() === 'en';
+    const money = window.RITMO_I18N ? window.RITMO_I18N.formatPrice : (p => p === null ? 'CONSULTAR' : `S/ ${p.toLocaleString('es-PE')}`);
 
-    const breadcrumbEl = document.querySelector('.breadcrumb');
+    document.title = `${product.name} — Lil David Drops`;
+
+    const breadcrumbEl = document.getElementById('end-pdp-breadcrumb');
     if (breadcrumbEl) {
-      breadcrumbEl.innerHTML = `<a href="novedades.html">${t.detail.breadcrumb.split('/')[0]} / ${t.detail.breadcrumb.split('/')[1]}</a> / ${t.detail.breadcrumb.split('/')[2]}`;
+      breadcrumbEl.innerHTML = `<a href="index.html">${isEn ? 'HOME' : 'INICIO'}</a> / <a href="novedades.html">${isEn ? 'FOOTWEAR' : 'CALZADO'}</a> / <span>${brand.toUpperCase()}</span> / <span>${product.name.toUpperCase()}</span>`;
     }
 
-    detailRoot.innerHTML=`
-      <div class="detail-gallery">
-        <div class="detail-thumbs" aria-label="Galería del producto">
-          ${gallery.map((image,index)=>`<button class="thumb ${index===galleryIndex?'active':''}" type="button" data-gallery-index="${index}" aria-label="Ver imagen ${index+1}"><img src="assets/${image}?v=20261221-v4" alt="Vista ${index+1} de ${product.name}"></button>`).join('')}
+    const heroImg = gallery[0] || product.image;
+    const subShots = gallery.slice(1);
+
+    detailRoot.innerHTML = `
+      <div class="end-pdp-grid">
+        <!-- LEFT STICKY COLUMN -->
+        <div class="end-pdp-left">
+          <a href="novedades.html?q=${encodeURIComponent(brand)}" class="end-pdp-brand">${brand}</a>
+          <h1 class="end-pdp-title">${product.name}</h1>
+          <div class="end-pdp-price">${money(product.price)}</div>
+
+          <div class="end-pdp-accordion is-open">
+            <button type="button" class="end-pdp-acc-btn">
+              <span>${isEn ? 'DESCRIPTION' : 'DESCRIPCIÓN'}</span>
+              <span>−</span>
+            </button>
+            <div class="end-pdp-acc-body">
+              <p style="margin:0;">${descriptionFor(product, isEn)}</p>
+              <ul class="end-pdp-specs">
+                <li><span>${isEn ? 'BRAND' : 'MARCA'}</span>${brand}</li>
+                <li><span>${isEn ? 'SILHOUETTE' : 'SILUETA'}</span>${product.category}</li>
+                <li><span>${isEn ? 'AUDIENCE' : 'PÚBLICO'}</span>${product.audience}</li>
+                <li><span>${isEn ? 'STYLE CODE' : 'CÓDIGO SKU'}</span>${product.sku || 'ARCHIVE-2026'}</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="end-pdp-accordion">
+            <button type="button" class="end-pdp-acc-btn">
+              <span>${isEn ? 'SIZING' : 'TALLAS Y CALCE'}</span>
+              <span>+</span>
+            </button>
+            <div class="end-pdp-acc-body">
+              ${isEn
+                ? `Listed in European (EU) sizing. Available range: ${product.sizes}. Standard Nike/Jordan true-to-size fit.`
+                : `Presentado en tallaje europeo (EU). Curva disponible: ${product.sizes}. Horma estándar fiel a la talla.`}
+            </div>
+          </div>
+
+          <div class="end-pdp-accordion">
+            <button type="button" class="end-pdp-acc-btn">
+              <span>${isEn ? 'SHIPPING & RETURNS' : 'ENVÍOS Y DEVOLUCIONES'}</span>
+              <span>+</span>
+            </button>
+            <div class="end-pdp-acc-body">
+              ${isEn
+                ? 'Direct coordination for local delivery in Perú (Olva / Shalom) and import drops from the USA.'
+                : 'Coordinación directa para envíos a todo el Perú (Olva / Shalom / entrega local) e importación desde EE.UU.'}
+            </div>
+          </div>
+
+          <div class="end-pdp-accordion">
+            <button type="button" class="end-pdp-acc-btn">
+              <span>${isEn ? 'PAYMENTS' : 'PAGOS'}</span>
+              <span>+</span>
+            </button>
+            <div class="end-pdp-acc-body">
+              ${isEn
+                ? 'Confirm stock and payment method directly with our WhatsApp concierge (USA & Perú).'
+                : 'Confirma disponibilidad y método de pago directamente con nuestro asesor vía WhatsApp (USA y Perú).'}
+            </div>
+          </div>
         </div>
-        <div class="detail-main">
-          <span class="detail-tag">STREETWAR SELECT</span>
-          <img data-main-image src="assets/${gallery[galleryIndex]}?v=20261221-v4" alt="Vista 1 de ${product.name}">
-          ${gallery.length>1?'<div class="gallery-controls"><button type="button" data-gallery-nav="previous" aria-label="Imagen anterior">‹</button><button type="button" data-gallery-nav="next" aria-label="Imagen siguiente">›</button></div>':''}
-          <small>${gallery.length>1?`${gallery.length} ${t.detail.viewCount}`:t.detail.referentialImage}</small>
+
+        <!-- CENTER SCROLLABLE GALLERY (OR 360° VIEWER IF AVAILABLE) -->
+        <div class="end-pdp-gallery detail-media">
+          <div class="end-pdp-hero-shot">
+            <img src="assets/${heroImg}?v=20261221-v4" alt="${product.name}" id="end-pdp-main-img">
+            <button type="button" class="end-pdp-zoom-btn" id="end-pdp-zoom-btn" aria-label="${isEn ? 'Zoom image' : 'Ampliar imagen'}">+</button>
+          </div>
+          ${subShots.length ? `
+            <div class="end-pdp-subgrid">
+              ${subShots.map((img, i) => `
+                <div class="end-pdp-subshot" data-zoom-src="assets/${img}?v=20261221-v4">
+                  <img src="assets/${img}?v=20261221-v4" alt="${product.name} ${i + 2}" loading="lazy">
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+
+        <!-- RIGHT STICKY PURCHASE PANEL -->
+        <div class="end-pdp-right">
+          <div class="end-pdp-swatch-row">
+            <div class="end-pdp-swatch">
+              <img src="assets/${heroImg}?v=20261221-v4" alt="${product.name}">
+            </div>
+          </div>
+          <div class="end-pdp-meta-row">
+            <span class="end-pdp-audience">${product.audience.toUpperCase()} · ${product.category.toUpperCase()}</span>
+            <button type="button" class="end-pdp-sizeguide-btn" id="end-sizeguide-open">${isEn ? 'Size guide' : 'Guía de tallas'}</button>
+          </div>
+
+          ${hasListedSizes ? `
+            <div class="end-size-drawer">
+              <div class="end-size-drawer-head">
+                <span>${isEn ? 'MAKE A SELECTION (EU)' : 'SELECCIONA UNA TALLA (EU)'}</span>
+                <span>${selectedSize ? `EU ${selectedSize}` : ''}</span>
+              </div>
+              <div class="end-size-rows">
+                ${sizes.map(sz => `<button type="button" class="end-size-row-btn ${selectedSize === sz ? 'selected' : ''}" data-size="${sz}">EU ${sz}</button>`).join('')}
+              </div>
+            </div>
+          ` : `
+            <div class="end-size-drawer" style="padding:14px;font-size:12px;color:var(--color-graphite);">
+              ${isEn ? 'Sizes to be confirmed. Message us on WhatsApp to check current availability.' : 'Tallas por confirmar. Escríbenos por WhatsApp para consultar disponibilidad.'}
+            </div>
+          `}
+
+          <div class="end-pdp-cta-row">
+            <button type="button" class="end-btn" id="end-pdp-whatsapp-btn" ${hasListedSizes && !selectedSize ? 'disabled' : ''}>
+              ${selectedSize
+                ? (isEn ? `ORDER VIA WHATSAPP · EU ${selectedSize}` : `PEDIR POR WHATSAPP · EU ${selectedSize}`)
+                : (hasListedSizes
+                    ? (isEn ? 'SELECT A SIZE' : 'SELECCIONA UNA TALLA')
+                    : (isEn ? 'INQUIRE ON WHATSAPP' : 'CONSULTAR DISPONIBILIDAD'))}
+            </button>
+          </div>
+
+          <p class="end-pdp-note">
+            ${isEn ? 'Direct WhatsApp order with USA & Perú concierge.' : 'Pedido directo por WhatsApp con atención en USA y Perú.'}
+          </p>
         </div>
       </div>
-      <div class="detail-info">
-        <p class="kicker">HOME / SNEAKERS / ${brand.toUpperCase()}</p>
-        <h1>${product.name}</h1>
-        <p class="detail-audience">${product.category} · ${product.audience}</p>
-        <strong class="detail-price">${money(product.price)}</strong>
-        <p class="availability"><span></span> ${t.detail.availableForOrder}</p>
-        <div class="auth-card"><strong>${t.detail.authTitle}</strong><span>${t.detail.authText}</span></div>
-        <div class="detail-rule"></div>
-        <div class="audience-card"><span>${t.detail.audienceLabel}</span><strong>${audienceLabel}</strong><small>${product.audience==='Unisex'?t.detail.unisexSub:t.detail.genderSub}</small></div>
-        ${hasListedSizes?`<div class="size-heading"><h2>${t.detail.selectSize}</h2><span>${t.detail.euSize}</span></div><div class="size-grid">${sizes.map(size=>`<button type="button" data-size="${size}" class="${selected===size?'selected':''}" aria-pressed="${selected===size?'true':'false'}">EU ${size}</button>`).join('')}</div><p class="size-copy">${t.detail.sizesInInventory} <strong>${product.sizes}</strong></p>`:`<p class="size-copy">${t.detail.sizesPending}</p>`}
-        <button class="detail-add whatsapp-buy" type="button" ${hasListedSizes && !selected ?'disabled':''}>${selected ? `${t.detail.btnBuyWhatsApp} ${selected}` : (hasListedSizes ? t.detail.btnSelectSize : t.detail.btnInquire)}</button>
-        <p class="whatsapp-note">${t.detail.whatsappNote}</p>
-        <div class="purchase-benefits">
-          <p><b>✓</b><span><strong>${t.detail.benefit1Title}</strong>${t.detail.benefit1Text}</span></p>
-          <p><b>✓</b><span><strong>${t.detail.benefit2Title}</strong>${t.detail.benefit2Text}</span></p>
-        </div>
-        <div class="product-facts">
-          <h2>${t.detail.productDetails}</h2>
-          <p>${descriptionFor(product)}</p>
-          <dl>
-            <div><dt>${t.detail.brand}</dt><dd>${brand}</dd></div>
-            <div><dt>${t.detail.silhouette}</dt><dd>${product.category}</dd></div>
-            <div><dt>${t.detail.model}</dt><dd>${product.name}</dd></div>
-            ${product.sku?`<div><dt>${t.detail.code}</dt><dd>${product.sku}</dd></div>`:''}
-            <div><dt>${t.detail.euSize}</dt><dd>${product.sizes} EU</dd></div>
-          </dl>
-        </div>
-        <a class="back-catalog" href="novedades.html">${t.detail.backToCatalog}</a>
-      </div>`;
+    `;
 
-    const addButton=detailRoot.querySelector('.detail-add');
-    detailRoot.querySelectorAll('[data-size]').forEach(button=>button.addEventListener('click',()=>{
-      detailRoot.querySelectorAll('[data-size]').forEach(option=>{option.classList.remove('selected');option.setAttribute('aria-pressed','false')});
-      button.classList.add('selected');
-      button.setAttribute('aria-pressed','true');
-      selected=button.dataset.size;
-      addButton.disabled=false;
-      addButton.textContent=`${t.detail.btnBuyWhatsApp} ${selected}`;
-    }));
-
-    const mainImage=detailRoot.querySelector('[data-main-image]');
-    const showGalleryImage=index=>{
-      galleryIndex=(index+gallery.length)%gallery.length;
-      mainImage.src=`assets/${gallery[galleryIndex]}?v=20261221-v4`;
-      mainImage.alt=`Vista ${galleryIndex+1} de ${product.name}`;
-      detailRoot.querySelectorAll('[data-gallery-index]').forEach(button=>button.classList.toggle('active',Number(button.dataset.galleryIndex)===galleryIndex));
-    };
-    detailRoot.querySelectorAll('[data-gallery-index]').forEach(button=>button.addEventListener('click',()=>showGalleryImage(Number(button.dataset.galleryIndex))));
-    detailRoot.querySelectorAll('[data-gallery-nav]').forEach(button=>button.addEventListener('click',()=>showGalleryImage(galleryIndex+(button.dataset.galleryNav==='next'?1:-1))));
-
-    addButton.addEventListener('click',event=>{
-      event.stopPropagation();
-      const moneyText = money(product.price);
-      const message = t.whatsapp.orderMsg(product.name, selected, moneyText, product.category);
-      window.dispatchEvent(new CustomEvent('open-whatsapp-picker',{detail:{message}}));
-    });
-
-    // Related section translations
-    const relatedHeading = document.querySelector('.related-heading');
-    if (relatedHeading) {
-      relatedHeading.querySelector('.kicker').textContent = t.detail.alsoLike;
-      relatedHeading.querySelector('h2').textContent = t.detail.moreLikeThis;
-      relatedHeading.querySelector('a').textContent = t.detail.seeAll;
-    }
-
-    const relatedRoot=document.querySelector('#related-products');
-    if (relatedRoot) {
-      const related=inventory.map((item,index)=>({item,index})).filter(entry=>entry.index!==id&&(entry.item.category===product.category||brandFor(entry.item)===brand)).slice(0,6);
-      relatedRoot.innerHTML=related.map(({item,index})=>`<article><a href="producto.html?id=${index}"><div><img src="assets/${item.image}?v=20261030-whatsapp" alt="${item.name}" loading="lazy"></div><h3>${item.name}</h3><p>${item.sizes} EU</p><strong>${money(item.price)}</strong></a></article>`).join('');
-    }
-
-    // Detail notes below
-    const detailNotes = document.querySelector('.detail-notes');
-    if (detailNotes && t.detail.notes) {
-      detailNotes.innerHTML = t.detail.notes.map(n => `<article><span>${n.num}</span><h3>${n.title}</h3><p>${n.text}</p></article>`).join('');
-    }
-
+    // Mount 360° interactive viewer if this product ID has 360° frames;
+    // otherwise keep the 6-image gallery intact.
     if (window.STREETWAR_360_VIEWER) {
       window.STREETWAR_360_VIEWER.mount(detailRoot, id, product);
     }
-  }
+
+    // Accordions
+    detailRoot.querySelectorAll('.end-pdp-acc-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const acc = btn.closest('.end-pdp-accordion');
+        const open = acc.classList.toggle('is-open');
+        btn.querySelector('span:last-child').textContent = open ? '−' : '+';
+      });
+    });
+
+    // Size selection
+    const waBtn = document.getElementById('end-pdp-whatsapp-btn');
+    detailRoot.querySelectorAll('[data-size]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedSize = btn.dataset.size;
+        detailRoot.querySelectorAll('[data-size]').forEach(b => b.classList.toggle('selected', b.dataset.size === selectedSize));
+        const headVal = detailRoot.querySelector('.end-size-drawer-head span:last-child');
+        if (headVal) headVal.textContent = `EU ${selectedSize}`;
+        if (waBtn) {
+          waBtn.disabled = false;
+          waBtn.textContent = isEn ? `ORDER VIA WHATSAPP · EU ${selectedSize}` : `PEDIR POR WHATSAPP · EU ${selectedSize}`;
+        }
+      });
+    });
+
+    // WhatsApp CTA
+    waBtn?.addEventListener('click', () => {
+      const msg = isEn
+        ? `Hi, I want to order:\n\n*${product.name}*\n${selectedSize ? `Size: *EU ${selectedSize}*` : 'Size: *To confirm*'}\nPrice: *${money(product.price)}*\nSKU: ${product.sku || 'Archive'}`
+        : `Hola, quiero comprar este modelo:\n\n*${product.name}*\n${selectedSize ? `Talla: *EU ${selectedSize}*` : 'Talla: *Por confirmar*'}\nPrecio: *${money(product.price)}*\nSKU: ${product.sku || 'Archivo'}`;
+      if (window.openWhatsAppPicker) window.openWhatsAppPicker(msg);
+      else window.open(`https://wa.me/51940640679?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    });
+
+    // Zoom modal (for non-360° gallery images)
+    const openZoom = src => {
+      const modal = document.getElementById('end-zoom-modal');
+      const img = document.getElementById('end-zoom-modal-img');
+      if (modal && img) {
+        img.src = src;
+        modal.classList.add('open');
+      }
+    };
+    document.getElementById('end-pdp-zoom-btn')?.addEventListener('click', () => {
+      const mainImg = document.getElementById('end-pdp-main-img');
+      if (mainImg) openZoom(mainImg.src);
+    });
+    detailRoot.querySelectorAll('[data-zoom-src]').forEach(el => {
+      el.addEventListener('click', () => openZoom(el.dataset.zoomSrc));
+    });
+
+    // Size guide modal
+    document.getElementById('end-sizeguide-open')?.addEventListener('click', () => {
+      document.getElementById('end-sizeguide-modal')?.classList.add('open');
+    });
+  };
+
+  const renderRelated = () => {
+    const relatedRoot = document.getElementById('related-products');
+    if (!relatedRoot || !window.renderEndProductCard) return;
+    const related = inventory.filter((p, idx) => idx !== id && (p.audience === product.audience || p.category === product.category)).slice(0, 8);
+    relatedRoot.innerHTML = related.map(p => window.renderEndProductCard(p)).join('');
+  };
 
   renderDetailView();
+  renderRelated();
   window.addEventListener('languagechange', () => {
     renderDetailView();
+    renderRelated();
   });
 }

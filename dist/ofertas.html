@@ -3,70 +3,49 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta
-      name="description"
-      content="Ofertas y drops destacados en Lil David Drops (Lildavid) — Zapatillas Jordan y Nike."
-    />
-    <meta
-      name="keywords"
-      content="Lil David, Lildavid, Lil David Drops, ofertas zapatillas, Jordan ofertas, Nike ofertas"
-    />
-    <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="https://lildavid.com/ofertas.html" />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Lil David Drops" />
-    <meta property="og:title" content="Ofertas — Lil David Drops | Lildavid" />
-    <meta property="og:description" content="Ofertas y selección especial en Lil David Drops (Lildavid)." />
-    <meta property="og:url" content="https://lildavid.com/ofertas.html" />
-    <title>Ofertas — Lil David Drops | Lildavid</title>
-    <link rel="stylesheet" href="css/catalog.css?v=responsive-v4" />
-      <link rel="stylesheet" href="css/card-style.css?v=20261221-v5" />
+    <meta name="description" content="Ofertas y precios especiales en Lil David Drops." />
+    <title>Ofertas — LIL DAVID.</title>
+    <link rel="stylesheet" href="css/end-theme.css?v=20261229" />
   </head>
   <body>
     <div id="site-header"></div>
     <main>
-      <section class="shop-section" style="background: var(--lime)">
-        <div class="title-row">
-          <div>
-            <p class="kicker">SELECCIÓN / CONSULTAR DISPONIBILIDAD</p>
-            <h1>PRÓXIMAS<br />OFERTAS</h1>
+      <section class="end-sale-banner">
+        <p class="end-sale-kicker">SEASONAL ARCHIVE</p>
+        <h1 class="end-sale-title" data-en="SALE">SALE / OFERTAS</h1>
+        <p class="end-sale-sub" data-en="SPECIAL CATALOG PRICING SELECTION">SELECCIÓN CON PRECIOS ESPECIALES DE CATÁLOGO</p>
+      </section>
+      <div class="end-container">
+        <div class="end-plp-toolbar">
+          <div class="end-plp-toolbar-left">
+            <button type="button" class="end-filter-toggle-btn" id="end-filter-toggle">OCULTAR FILTROS</button>
+            <span class="end-result-count" id="catalog-count-display"></span>
           </div>
-          <p>TALLA, PRECIO Y STOCK PENDIENTES</p>
+          <div class="end-plp-toolbar-right">
+            <select id="catalog-sort-select" class="end-sort-select" aria-label="Ordenar">
+              <option value="featured">ORDENAR: DESTACADOS</option>
+              <option value="price-asc">PRECIO: MENOR A MAYOR</option>
+              <option value="price-desc">PRECIO: MAYOR A MENOR</option>
+            </select>
+            <div class="end-density-toggle" aria-label="Columnas">
+              <button type="button" class="active" data-density="4">4</button>
+              <button type="button" data-density="6">6</button>
+            </div>
+          </div>
         </div>
-      </section>
-      <section class="shop-section">
-        <div class="deal-grid">
-          <a class="deal" href="hombre.html"
-            ><img
-              src="assets/campaign-men.png"
-              alt="Campaña de zapatillas Jordan"
-            />
-            <div>
-              <p class="kicker">JORDAN / SELECCIÓN</p>
-              <h2>SILUETAS<br />CLÁSICAS</h2>
-            </div></a
-          ><a class="deal" href="mujer.html"
-            ><img
-              src="assets/editorial-woman.png"
-              alt="Campaña femenina de zapatillas Jordan"
-            />
-            <div>
-              <p class="kicker">MUJER / SELECCIÓN</p>
-              <h2>COLOR<br />Y FORMA</h2>
-            </div></a
-          >
+        <div class="end-plp-layout filters-open" id="end-plp-layout">
+          <aside class="end-filters-sidebar" id="end-filters-sidebar" aria-label="Filtros"></aside>
+          <div>
+            <div class="end-product-grid" data-products="sale"></div>
+          </div>
         </div>
-        <div class="title-row" style="margin-top: 80px">
-          <h1>DESTACADOS</h1>
-          <p>PRECIO POR CONFIRMAR</p>
-        </div>
-        <div class="product-grid" data-products="sale"></div>
-      </section>
+        <div class="end-breadcrumbs"><a href="index.html" data-en="HOME">INICIO</a> / <span data-en="SALE">OFERTAS</span></div>
+      </div>
     </main>
     <div id="site-footer"></div>
-    <script src="js/i18n.js?v=20261207-footer"></script>
-    <script src="js/catalog.js?v=20261207-footer"></script>
+    <script src="js/i18n.js?v=20261229"></script>
+    <script src="js/catalog.js?v=20261229"></script>
     <script src="js/source-link-photos.js?v=20261221-v2"></script>
-    <script src="js/products.js?v=20261221-v4"></script>
+    <script src="js/products.js?v=20261229"></script>
   </body>
 </html>

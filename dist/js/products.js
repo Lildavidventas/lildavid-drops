@@ -130,425 +130,269 @@ const sets={default:inventory,men:inventory.filter(p=>p.audience!=='Mujer'),wome
 const money=value=>window.RITMO_I18N ? window.RITMO_I18N.formatPrice(value) : (value===null?'CONSULTAR':`S/ ${value.toLocaleString('es-PE')}`);
 const detailUrl=p=>`producto.html?id=${inventory.indexOf(p)}`;
 document.dispatchEvent(new Event('inventoryready'));
-const grid=document.querySelector('[data-products]');
-if(grid){
-  const key=grid.dataset.products||'default';
-  const products=sets[key]||sets.default;
-  const count=document.querySelector('#catalog-count-display')||(key==='default'?document.querySelector('.shop-section .title-row h1'):document.querySelector('.shop-section .title-row p'));
-  const query=(new URLSearchParams(location.search).get('q')||'').trim();
-  let currentActiveFilter = 'all';
+window.renderEndProductCard = (p, opts = {}) => {
+  const isEn = window.RITMO_I18N && window.RITMO_I18N.getLang() === 'en';
+  const pIndex = inventory.indexOf(p);
+  const isSale = Boolean(opts.isSale);
+  const isExclusive = exclusiveProducts.has(p.name);
+  const originalPrice = isSale && p.price ? Math.round(p.price * 1.25) : null;
 
-  const audienceText = audience => {
-    const t = (window.RITMO_I18N && window.RITMO_I18N.getT()) || null;
-    if (!t) return audience==='Unisex'?'UNISEX':`PARA ${audience.toUpperCase()}`;
-    if (audience === 'Unisex') return t.catalog.unisex;
-    if (audience === 'Hombre') return t.catalog.forMen;
-    if (audience === 'Mujer') return t.catalog.forWomen;
-    return audience.toUpperCase();
+  let badgeHtml = '';
+  if (isSale && p.price) {
+    badgeHtml = `<span class="end-card-badge is-sale">-20%</span>`;
+  } else if (isExclusive) {
+    badgeHtml = `<span class="end-card-badge">${isEn ? 'EXCLUSIVE' : 'EXCLUSIVO'}</span>`;
+  } else if (p.price === null) {
+    badgeHtml = `<span class="end-card-badge">${isEn ? 'INQUIRE' : 'CONSULTAR'}</span>`;
+  }
+
+  return `
+    <article class="end-product-card" data-product-index="${pIndex}">
+      <div class="end-product-media">
+        ${badgeHtml}
+        <a href="${detailUrl(p)}">
+          <img src="assets/${p.image}?v=20261221-v4" alt="${p.name}" loading="lazy">
+        </a>
+      </div>
+      <div class="end-product-info">
+        <h3 class="end-product-title"><a href="${detailUrl(p)}">${p.name}</a></h3>
+        <p class="end-product-colorway">${p.category} · ${p.audience}</p>
+        <div class="end-product-price">
+          ${originalPrice ? `<span class="price-old">${money(originalPrice)}</span><span class="price-sale">${money(p.price)}</span>` : `<span>${money(p.price)}</span>`}
+        </div>
+      </div>
+    </article>`;
+};
+
+const grid = document.querySelector('[data-products]');
+if (grid) {
+  const sidebarEl = document.getElementById('end-filters-sidebar');
+  if (sidebarEl && !sidebarEl.innerHTML.trim()) {
+    const categories = [...new Set(inventory.map(p => p.category))];
+    const sizesList = ['35', '36', '37', '38', '39', '40', '41', '42', '43'];
+    sidebarEl.innerHTML = `
+      <div class="end-facet is-open">
+        <button type="button" class="end-facet-trigger"><span>MARCA / BRAND</span><span>−</span></button>
+        <div class="end-facet-body">
+          <div class="end-facet-list">
+            <button type="button" class="end-facet-option active" data-facet-group="brand" data-facet-val="all">Todos / All</button>
+            <button type="button" class="end-facet-option" data-facet-group="brand" data-facet-val="brand-jordan">Jordan</button>
+            <button type="button" class="end-facet-option" data-facet-group="brand" data-facet-val="brand-nike">Nike</button>
+            <button type="button" class="end-facet-option" data-facet-group="brand" data-facet-val="brand-airforce">Air Force 1</button>
+            <button type="button" class="end-facet-option" data-facet-group="brand" data-facet-val="brand-airmax">Air Max</button>
+          </div>
+        </div>
+      </div>
+      <div class="end-facet is-open">
+        <button type="button" class="end-facet-trigger"><span>GÉNERO / GENDER</span><span>−</span></button>
+        <div class="end-facet-body">
+          <div class="end-facet-list">
+            <button type="button" class="end-facet-option active" data-facet-group="gender" data-facet-val="all">Todos / All</button>
+            <button type="button" class="end-facet-option" data-facet-group="gender" data-facet-val="Hombre">Hombre / Men</button>
+            <button type="button" class="end-facet-option" data-facet-group="gender" data-facet-val="Mujer">Mujer / Women</button>
+            <button type="button" class="end-facet-option" data-facet-group="gender" data-facet-val="Unisex">Unisex</button>
+            <button type="button" class="end-facet-option" data-facet-group="gender" data-facet-val="GS">Niños / GS</button>
+          </div>
+        </div>
+      </div>
+      <div class="end-facet">
+        <button type="button" class="end-facet-trigger"><span>SILUETA / CATEGORY</span><span>+</span></button>
+        <div class="end-facet-body">
+          <div class="end-facet-list">
+            <button type="button" class="end-facet-option active" data-facet-group="category" data-facet-val="all">Todas / All</button>
+            ${categories.map(c => `<button type="button" class="end-facet-option" data-facet-group="category" data-facet-val="${c}">${c}</button>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="end-facet">
+        <button type="button" class="end-facet-trigger"><span>TALLA EU / SIZE</span><span>+</span></button>
+        <div class="end-facet-body">
+          <div class="end-facet-sizes">
+            <button type="button" class="end-facet-size-btn active" data-facet-group="size" data-facet-val="all">ALL</button>
+            ${sizesList.map(s => `<button type="button" class="end-facet-size-btn" data-facet-group="size" data-facet-val="${s}">${s}</button>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="end-facet">
+        <button type="button" class="end-facet-trigger"><span>PRECIO / PRICE</span><span>+</span></button>
+        <div class="end-facet-body">
+          <div class="end-facet-list">
+            <button type="button" class="end-facet-option active" data-facet-group="price" data-facet-val="all">Todos / All</button>
+            <button type="button" class="end-facet-option" data-facet-group="price" data-facet-val="under-600">Menos de S/ 600</button>
+            <button type="button" class="end-facet-option" data-facet-group="price" data-facet-val="600-900">S/ 600 – S/ 900</button>
+            <button type="button" class="end-facet-option" data-facet-group="price" data-facet-val="over-900">Más de S/ 900</button>
+            <button type="button" class="end-facet-option" data-facet-group="price" data-facet-val="consult">Por consultar</button>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="end-clear-filters" id="end-clear-filters">LIMPIAR FILTROS</button>
+    `;
+  }
+
+  const key = grid.dataset.products || 'default';
+  const baseProducts = sets[key] || sets.default;
+  const isSalePage = key === 'sale';
+  const countEl = document.getElementById('catalog-count-display');
+  const params = new URLSearchParams(location.search);
+  const query = (params.get('q') || '').trim();
+  const initialFilter = params.get('filter') || 'all';
+
+  const state = {
+    brand: 'all',
+    gender: 'all',
+    category: 'all',
+    size: 'all',
+    price: 'all',
+    section: initialFilter,
+    sort: 'featured'
   };
 
-  const render=items=>{
-    const t = (window.RITMO_I18N && window.RITMO_I18N.getT()) || null;
-    const isEn = t && t.code === 'EN';
-    const countSuffix = t ? t.catalog.countSuffix : 'MODELOS';
-    const emptyMsg = t ? t.catalog.emptySearch : 'No encontramos modelos con esa búsqueda. Prueba con Jordan, Nike, Air Max o una talla.';
-    const colorsText = count => isEn ? `${count} colors` : `${count} colores`;
+  const normalized = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
-    if(count) {
-      count.innerHTML = `<span class="catalog-count-dot"></span> ${items.length} ${countSuffix}`;
+  const matchesSize = (p, targetSize) => {
+    if (targetSize === 'all') return true;
+    const t = Number(targetSize);
+    return p.sizes.split('/').some(part => {
+      const range = part.trim().match(/^(\d+(?:\.\d+)?)\s*[–-]\s*(\d+(?:\.\d+)?)$/);
+      if (range) return t >= Number(range[1]) && t <= Number(range[2]);
+      return part.trim() === targetSize;
+    });
+  };
+
+  const applyFilters = () => {
+    let items = [...baseProducts];
+
+    if (query) {
+      const terms = normalized(query).split(/\s+/).filter(Boolean);
+      items = items.filter(p => terms.every(term => normalized(`${p.name} ${p.category} ${p.audience} ${p.sizes} ${p.sku || ''}`).includes(term)));
     }
 
-    const orderedItems = window.STREETWAR_3D_DEMO
-      ? [...items].sort((a, b) => window.STREETWAR_3D_DEMO.getSortRank(inventory.indexOf(a)) - window.STREETWAR_3D_DEMO.getSortRank(inventory.indexOf(b)))
-      : items;
-
-    const segmentBadge = p => {
-      if (p.name.includes('GS')) return 'NIÑO';
-      if (p.audience === 'Hombre') return 'HOMBRE';
-      if (p.audience === 'Mujer') return 'MUJER';
-      return 'ADULTO';
-    };
-
-    grid.innerHTML=orderedItems.length?orderedItems.map(p=>{
-      const originalPrice = p.price ? Math.round(p.price * 1.35) : null;
-      const formattedCurrent = money(p.price);
-      const formattedOriginal = originalPrice ? money(originalPrice) : '';
-      const pIndex = inventory.indexOf(p);
-      const photos = [p.image].filter(Boolean);
-
-      return `
-        <article class="product" data-category="${p.category}" data-product-index="${pIndex}">
-          <div class="product-media shoe">
-            <!-- Badges superpuestos: segmento (NIÑO / HOMBRE / MUJER / ADULTO) -->
-            <div class="card-badges">
-              <span class="badge-discount">${segmentBadge(p)}</span>
-              ${p.price === null ? `<span class="badge-consult">CONSULTAR</span>` : ''}
-              ${window.STREETWAR_3D_DEMO ? window.STREETWAR_3D_DEMO.getCardBadge(pIndex) : ''}
-            </div>
-            <a href="${detailUrl(p)}" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;">
-              <img class="main-card-img" src="assets/${photos[0]}?v=20261221-v4" alt="${p.name}" loading="lazy">
-            </a>
-          </div>
-
-          ${photos.length > 1 ? `
-            <div class="product-thumbs-bar" aria-label="Ángulos y variantes">
-              ${photos.map((photo, phIdx) => `
-                <button type="button" class="product-thumb-item ${phIdx===0?'active':''}" data-thumb-src="assets/${photo}?v=20261221-v4" aria-label="Vista ${phIdx+1}">
-                  <img src="assets/${photo}?v=20261221-v4" alt="">
-                </button>
-              `).join('')}
-            </div>
-          ` : ''}
-
-          <div class="product-info-box">
-            <div class="product-pricing-row">
-              <div class="product-pricing">
-                <span class="price-current${p.price === null ? ' no-price' : ''}">${formattedCurrent}</span>
-                ${originalPrice ? `
-                  <span class="price-original">${formattedOriginal}</span>
-                ` : ''}
-              </div>
-              ${photos.length > 1 ? `
-                <div class="product-thumbs-dots" aria-label="Variantes">
-                  ${photos.map((photo, phIdx) => `
-                    <button type="button" class="product-thumb-dot ${phIdx===0?'active':''}" data-thumb-src="assets/${photo}?v=20261221-v4" aria-label="Variante ${phIdx+1}"></button>
-                  `).join('')}
-                </div>
-              ` : ''}
-            </div>
-
-            <h3 class="product-title"><a href="${detailUrl(p)}">${p.name}</a></h3>
-            <p class="product-category-text">${p.category}</p>
-            <p class="product-angles-count">${photos.length > 1 ? colorsText(photos.length) + ' · ' : ''}${audienceText(p.audience)}</p>
-            <div class="product-card-footer">
-              <div class="product-shipping-badge">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
-                ${isEn ? 'Free Shipping' : 'Envío Gratis'}
-              </div>
-              <span class="badge-new">${isEn ? 'NEW' : 'NUEVO'}</span>
-            </div>
-          </div>
-        </article>
-      `;
-    }).join(''):`<p class="search-empty">${emptyMsg}</p>`;
-
-    // Eventos para miniaturas y selector interactivo (cambio de foto principal)
-    document.querySelectorAll('.product').forEach(card => {
-      const mainImg = card.querySelector('.main-card-img');
-      const thumbs = card.querySelectorAll('.product-thumb-item');
-      const dots = card.querySelectorAll('.product-thumb-dot');
-
-      const syncActive = (idx, src) => {
-        thumbs.forEach((t, i) => t.classList.toggle('active', i === idx));
-        dots.forEach((d, i) => d.classList.toggle('active', i === idx));
-        if (mainImg && src) mainImg.src = src;
-      };
-
-      thumbs.forEach((thumb, idx) => {
-        thumb.addEventListener('mouseenter', () => syncActive(idx, thumb.dataset.thumbSrc));
-        thumb.addEventListener('click', e => {
-          e.stopPropagation();
-          syncActive(idx, thumb.dataset.thumbSrc);
-        });
-      });
-
-      dots.forEach((dot, idx) => {
-        dot.addEventListener('mouseenter', () => syncActive(idx, dot.dataset.thumbSrc));
-        dot.addEventListener('click', e => {
-          e.stopPropagation();
-          syncActive(idx, dot.dataset.thumbSrc);
-        });
-      });
-    });
-
-  };
-  const BRAND_LABELS = {
-    'brand-jordan': 'JORDAN',
-    'brand-nike': 'NIKE',
-    'brand-air': 'NIKE AIR',
-    'brand-airforce': 'AIR FORCE 1',
-    'brand-airjordan': 'AIR JORDAN'
-  };
-  const updateSelectionLabel = t => {
-    const selection = document.querySelector('.catalog-selection');
-    if (!selection) return;
-    if (t && t.filters[currentActiveFilter]) {
-      selection.textContent = t.filters[currentActiveFilter];
-    } else if (BRAND_LABELS[currentActiveFilter]) {
-      selection.textContent = BRAND_LABELS[currentActiveFilter];
+    if (state.section === 'exclusive') {
+      items = items.filter(p => exclusiveProducts.has(p.name));
     }
-  };
-  const normalized=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-  const filterProducts=filter=>{
-    if(filter==='all')return products;
-    if(filter==='exclusive')return products.filter(p=>exclusiveProducts.has(p.name));
-    if(filter==='kids')return products.filter(p=>p.name.includes('GS'));
-    if(filter==='men')return products.filter(p=>p.audience!=='Mujer');
-    if(filter==='women')return products.filter(p=>p.audience!=='Hombre');
-    if(filter==='adult')return products.filter(p=>!p.name.includes('GS'));
-    if(filter==='accessories'||filter==='shirts')return [];
-    if(filter==='brand-jordan')return products.filter(p=>p.name.toLowerCase().includes('jordan')||p.category.toLowerCase().includes('jordan'));
-    if(filter==='brand-nike')return products.filter(p=>p.name.toLowerCase().includes('nike')||p.category.toLowerCase().includes('nike')||(!p.name.toLowerCase().includes('jordan')&&!p.category.toLowerCase().includes('jordan')));
-    if(filter==='brand-air')return products.filter(p=>p.name.toLowerCase().includes('air')||p.category.toLowerCase().includes('air'));
-    if(filter==='brand-airforce')return products.filter(p=>p.name.toLowerCase().includes('force')||p.category.toLowerCase().includes('force'));
-    if(filter==='brand-airjordan')return products.filter(p=>(p.name.toLowerCase().includes('jordan')||p.category.toLowerCase().includes('jordan'))&&(p.name.toLowerCase().includes('air')||p.category.toLowerCase().includes('air')));
-    return products.filter(p=>filter==='Air Jordan'?p.category.includes('Jordan'):p.category.includes(filter));
-  };
-  if(query){
-    const terms=normalized(query).split(/\s+/).filter(Boolean);
-    const found=products.filter(product=>terms.every(term=>normalized(`${product.name} ${product.category} ${product.audience} ${product.sizes}`).includes(term)));
-    const row=document.querySelector('.shop-section .title-row');
-    if(row){const note=document.createElement('p');note.className='search-result-note';note.innerHTML=`Resultados para <strong>“${query.replace(/[<>&]/g,char=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[char]))}”</strong>`;row.after(note)}
-    render(found);
-  }else render(products);
 
-  const updateFiltersAndText=()=>{
-    const t = (window.RITMO_I18N && window.RITMO_I18N.getT()) || null;
-    if(!t) return;
-    const sidebarTitle = document.querySelector('.catalog-sidebar p');
-    if(sidebarTitle) sidebarTitle.textContent = t.code === 'EN' ? 'SECTIONS' : 'SECCIONES';
+    if (state.brand !== 'all') {
+      if (state.brand === 'brand-jordan') items = items.filter(p => p.name.toLowerCase().includes('jordan') || p.category.toLowerCase().includes('jordan'));
+      else if (state.brand === 'brand-nike') items = items.filter(p => p.name.toLowerCase().includes('nike') || p.category.toLowerCase().includes('nike'));
+      else if (state.brand === 'brand-airforce') items = items.filter(p => p.name.toLowerCase().includes('force') || p.category.toLowerCase().includes('force'));
+      else if (state.brand === 'brand-airmax') items = items.filter(p => p.name.toLowerCase().includes('air max') || p.category.toLowerCase().includes('air max'));
+    }
 
-    const kicker = document.querySelector('.catalog-kicker');
-    if(kicker) kicker.textContent = t.catalog.kicker;
-    const catTitle = document.querySelector('.catalog-title');
-    if(catTitle) catTitle.textContent = t.catalog.title;
-    const intro = document.querySelector('.collection-intro');
-    if(intro) intro.textContent = t.catalog.intro;
+    if (state.gender !== 'all') {
+      if (state.gender === 'Hombre') items = items.filter(p => p.audience === 'Hombre' || p.audience === 'Unisex');
+      else if (state.gender === 'Mujer') items = items.filter(p => p.audience === 'Mujer' || p.audience === 'Unisex');
+      else if (state.gender === 'Unisex') items = items.filter(p => p.audience === 'Unisex');
+      else if (state.gender === 'GS') items = items.filter(p => p.name.includes('GS'));
+    }
 
-    const filterBtnLabels = {
-      all: t.filters.all,
-      exclusive: t.filters.exclusive,
-      kids: t.filters.kids,
-      men: t.filters.men,
-      women: t.filters.women,
-      adult: t.filters.adult,
-      accessories: t.code === 'EN' ? 'ACCESSORIES' : 'ACCESORIOS',
-      shirts: t.code === 'EN' ? 'TEES' : 'POLOS',
-      'Air Jordan': t.filters.airJordan,
-      'Air Force 1': t.filters.airForce1,
-      'Air Max': t.filters.airMax,
-      'Basketball': t.filters.basketball
-    };
+    if (state.category !== 'all') {
+      items = items.filter(p => state.category === 'Nike Basketball' ? p.category.startsWith('Nike Basketball') : p.category === state.category);
+    }
 
-    document.querySelectorAll('button[data-filter]').forEach(b => {
-      const f = b.dataset.filter;
-      if (filterBtnLabels[f]) b.textContent = filterBtnLabels[f];
-    });
+    if (state.size !== 'all') {
+      items = items.filter(p => matchesSize(p, state.size));
+    }
 
-    // Actualizar textos del widget de marcas
-    const brandsTitle = document.querySelector('[data-i18n-brands-title]');
-    if (brandsTitle) brandsTitle.textContent = t.code === 'EN' ? 'BRANDS' : 'MARCAS';
-    const brandsAll = document.querySelector('[data-i18n-brands-all]');
-    if (brandsAll) brandsAll.textContent = t.code === 'EN' ? 'ALL' : 'TODOS';
+    if (state.price !== 'all') {
+      if (state.price === 'under-600') items = items.filter(p => p.price !== null && p.price < 600);
+      else if (state.price === '600-900') items = items.filter(p => p.price !== null && p.price >= 600 && p.price <= 900);
+      else if (state.price === 'over-900') items = items.filter(p => p.price !== null && p.price > 900);
+      else if (state.price === 'consult') items = items.filter(p => p.price === null);
+    }
 
-    updateSelectionLabel(t);
-    applyAllFilters();
+    if (state.sort === 'price-asc') {
+      items.sort((a, b) => (a.price === null ? 1 : b.price === null ? -1 : a.price - b.price));
+    } else if (state.sort === 'price-desc') {
+      items.sort((a, b) => (a.price === null ? 1 : b.price === null ? -1 : b.price - a.price));
+    }
+
+    const isEn = window.RITMO_I18N && window.RITMO_I18N.getLang() === 'en';
+    if (countEl) {
+      countEl.textContent = items.length
+        ? (isEn ? `1 - ${items.length} OUT OF ${baseProducts.length} RESULTS` : `1 - ${items.length} DE ${baseProducts.length} RESULTADOS`)
+        : (isEn ? '0 RESULTS' : '0 RESULTADOS');
+    }
+
+    grid.innerHTML = items.length
+      ? items.map(p => window.renderEndProductCard(p, { isSale: isSalePage })).join('')
+      : `<p style="grid-column:1/-1;padding:48px 0;color:var(--color-graphite);font-size:14px;">${isEn ? 'No products matched your selected filters.' : 'No encontramos modelos con los filtros seleccionados.'}</p>`;
   };
 
-  // Sincronización entre botones de secciones y tarjetas de marcas
-  const syncFilterSelection = (filterVal, shouldRender = true) => {
-    currentActiveFilter = filterVal;
-    document.querySelectorAll('[data-filter]').forEach(el => el.classList.remove('active'));
-    document.querySelectorAll(`[data-filter="${filterVal}"]`).forEach(el => el.classList.add('active'));
-
-    const t = (window.RITMO_I18N && window.RITMO_I18N.getT()) || null;
-    updateSelectionLabel(t);
-    if (shouldRender) render(filterProducts(currentActiveFilter));
-  };
-
-  document.querySelectorAll('[data-filter]').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      syncFilterSelection(btn.dataset.filter, false);
-      updateClearIndicators();
-      applyAllFilters();
+  // Facet accordions
+  document.querySelectorAll('.end-facet-trigger').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const facet = btn.closest('.end-facet');
+      const open = facet.classList.toggle('is-open');
+      const sign = btn.querySelector('span:last-child');
+      if (sign) sign.textContent = open ? '−' : '+';
     });
   });
 
-  // ── Función reutilizable para colapsar un widget ──
-  // Por defecto TODAS las franjas (MARCAS, GRUPOS, CATEGORÍAS y SECCIONES)
-  // arrancan cerradas en cualquier tamaño de pantalla; el usuario las abre con un clic.
-  const initCollapseWidget = (widget) => {
-    if (!widget) return;
-    const header = widget.querySelector('.brand-filter-header');
-    const expandBtn = widget.querySelector('.brand-expand-btn');
-
-    widget.classList.add('is-collapsed');
-    const toggleText = widget.querySelector('[data-i18n-brands-toggle]');
-    if (toggleText) toggleText.textContent = 'VER MÁS';
-    const chevronEl = widget.querySelector('.brand-header-chevron');
-    if (chevronEl) chevronEl.textContent = '▼';
-    if (expandBtn) {
-      const chevronBtn = expandBtn.querySelector('span:last-child');
-      if (chevronBtn) chevronBtn.textContent = '▼';
-      const labelSpan = expandBtn.querySelector('span:first-child');
-      if (labelSpan && !labelSpan.hasAttribute('data-i18n-brands-toggle')) {
-        labelSpan.textContent = 'VER MÁS';
-      }
-    }
-
-    const toggleCollapse = () => {
-      const isCollapsed = widget.classList.toggle('is-collapsed');
-      const toggleText = widget.querySelector('[data-i18n-brands-toggle]');
-      const chevronEl = widget.querySelector('.brand-header-chevron');
-      if (chevronEl) chevronEl.textContent = isCollapsed ? '▼' : '▲';
-      if (toggleText) {
-        toggleText.textContent = isCollapsed ? 'VER MÁS' : 'VER MENOS';
-      }
-      if (expandBtn) {
-        const chevronBtn = expandBtn.querySelector('span:last-child');
-        if (chevronBtn) chevronBtn.textContent = isCollapsed ? '▼' : '▲';
-        const labelSpan = expandBtn.querySelector('span:first-child');
-        if (labelSpan && !labelSpan.hasAttribute('data-i18n-brands-toggle')) {
-          labelSpan.textContent = isCollapsed ? 'VER MÁS' : 'VER MENOS';
-        }
-      }
-    };
-
-    if (header) header.addEventListener('click', toggleCollapse);
-    if (expandBtn) expandBtn.addEventListener('click', toggleCollapse);
-  };
-
-  // Inicializar todos los widgets de filtro con colapso + radar
-  document.querySelectorAll('.brand-filter-widget').forEach(w => initCollapseWidget(w));
-
-  // ── Filtros de CATEGORÍA y ORDEN ──
-  let activeCatFilter = 'all';
-  let activeSort = 'featured';
-
-  const sortItems = (items, sortMode) => {
-    const sorted = [...items];
-    if (sortMode === 'price-asc') {
-      return sorted.sort((a, b) => {
-        if (a.price === null) return 1;
-        if (b.price === null) return -1;
-        return a.price - b.price;
-      });
-    }
-    if (sortMode === 'price-desc') {
-      return sorted.sort((a, b) => {
-        if (a.price === null) return 1;
-        if (b.price === null) return -1;
-        return b.price - a.price;
-      });
-    }
-    if (sortMode === 'discount') {
-      return sorted.sort((a, b) => {
-        const discA = a.price ? 0.26 : -1;
-        const discB = b.price ? 0.26 : -1;
-        return discB - discA;
-      });
-    }
-    return sorted; // 'featured': orden por inventario original
-  };
-
-  const applyAllFilters = () => {
-    let result = filterProducts(currentActiveFilter);
-    if (activeCatFilter !== 'all') {
-      if (activeCatFilter === 'Nike Basketball') {
-        result = result.filter(p => p.category.startsWith('Nike Basketball'));
-      } else {
-        result = result.filter(p => p.category === activeCatFilter);
-      }
-    }
-    render(sortItems(result, activeSort));
-  };
-
-  const sortSelect = document.getElementById('catalog-sort-select');
-  if (sortSelect) {
-    sortSelect.addEventListener('change', (e) => {
-      activeSort = e.target.value;
-      applyAllFilters();
+  // Filter toggle button
+  const filterToggle = document.getElementById('end-filter-toggle');
+  const plpLayout = document.getElementById('end-plp-layout');
+  if (filterToggle && plpLayout) {
+    filterToggle.addEventListener('click', () => {
+      const open = plpLayout.classList.toggle('filters-open');
+      const isEn = window.RITMO_I18N && window.RITMO_I18N.getLang() === 'en';
+      filterToggle.textContent = open
+        ? (isEn ? 'HIDE FILTERS' : 'OCULTAR FILTROS')
+        : (isEn ? 'SHOW FILTERS' : 'MOSTRAR FILTROS');
     });
   }
 
-  // ── Filtros de CATEGORÍA ──
-  const catWidget = document.getElementById('cat-filter-widget');
-  if (catWidget) {
-    catWidget.querySelectorAll('[data-filter-cat]').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const val = btn.dataset.filterCat;
-        activeCatFilter = val;
-        catWidget.querySelectorAll('[data-filter-cat]').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        updateClearIndicators();
-        applyAllFilters();
-      });
-    });
-  }
-
-  // ── Widget SECCIONES: colapso + radar + activación de .sec-item ──
-  const secWidget = document.getElementById('sec-filter-widget');
-  if (secWidget) {
-    secWidget.querySelectorAll('.sec-item').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const filterVal = btn.dataset.filter;
-        secWidget.querySelectorAll('.sec-item').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        syncFilterSelection(filterVal, false);
-        updateClearIndicators();
-        applyAllFilters();
-      });
-    });
-  }
-
-  // ── Indicadores visuales de filtros activos en los enlaces LIMPIAR ──
-  const updateClearIndicators = () => {
-    const isBrandActive = currentActiveFilter.startsWith('brand-');
-    const isCatActive = activeCatFilter !== 'all';
-    const isSecActive = !isBrandActive && currentActiveFilter !== 'all';
-
-    const btnBrand = document.querySelector('.brand-clear-link[data-clear="brand"]');
-    const btnCat = document.querySelector('.brand-clear-link[data-clear="cat"]');
-    const btnSec = document.querySelector('.brand-clear-link[data-clear="sec"]');
-
-    if (btnBrand) btnBrand.classList.toggle('has-filter', isBrandActive);
-    if (btnCat) btnCat.classList.toggle('has-filter', isCatActive);
-    if (btnSec) btnSec.classList.toggle('has-filter', isSecActive);
-  };
-
-  // ── Botones / enlaces LIMPIAR para cada franja individual ──
-  document.querySelectorAll('.brand-clear-link').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation(); // Evita que colapse/abra la franja al hacer clic en limpiar
-      const type = btn.dataset.clear;
-
-      if (type === 'brand') {
-        if (currentActiveFilter.startsWith('brand-')) {
-          syncFilterSelection('all', false);
-        }
-        const brandWidgetEl = document.getElementById('brand-filter-widget');
-        if (brandWidgetEl) {
-          brandWidgetEl.querySelectorAll('.brand-card-item').forEach(c => c.classList.remove('active'));
-          const allBtn = brandWidgetEl.querySelector('.brand-pill-all');
-          if (allBtn) allBtn.classList.add('active');
-        }
-      } else if (type === 'cat') {
-        activeCatFilter = 'all';
-        if (catWidget) {
-          catWidget.querySelectorAll('[data-filter-cat]').forEach(b => b.classList.remove('active'));
-          const allBtn = catWidget.querySelector('[data-filter-cat="all"]');
-          if (allBtn) allBtn.classList.add('active');
-        }
-      } else if (type === 'sec') {
-        if (!currentActiveFilter.startsWith('brand-')) {
-          syncFilterSelection('all', false);
-        }
-        if (secWidget) {
-          secWidget.querySelectorAll('.sec-item').forEach(b => b.classList.remove('active'));
-          const allBtn = secWidget.querySelector('.sec-item[data-filter="all"]');
-          if (allBtn) allBtn.classList.add('active');
-        }
-      }
-
-      updateClearIndicators();
-      applyAllFilters();
+  // Density 4 | 6 toggle
+  document.querySelectorAll('[data-density]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-density]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      grid.classList.toggle('cols-6', btn.dataset.density === '6');
     });
   });
 
+  // Sort select
+  document.getElementById('catalog-sort-select')?.addEventListener('change', e => {
+    state.sort = e.target.value;
+    applyFilters();
+  });
+
+  // Facet options
+  document.querySelectorAll('[data-facet-group]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const group = btn.dataset.facetGroup;
+      const val = btn.dataset.facetVal;
+      state[group] = state[group] === val && val !== 'all' ? 'all' : val;
+      document.querySelectorAll(`[data-facet-group="${group}"]`).forEach(b => {
+        b.classList.toggle('active', b.dataset.facetVal === state[group]);
+      });
+      applyFilters();
+    });
+  });
+
+  // Clear all filters
+  document.getElementById('end-clear-filters')?.addEventListener('click', () => {
+    Object.assign(state, { brand: 'all', gender: 'all', category: 'all', size: 'all', price: 'all', section: 'all' });
+    document.querySelectorAll('[data-facet-group]').forEach(b => {
+      b.classList.toggle('active', b.dataset.facetVal === 'all');
+    });
+    applyFilters();
+  });
+
+  applyFilters();
   window.addEventListener('languagechange', () => {
-    updateFiltersAndText();
+    const isEn = window.RITMO_I18N && window.RITMO_I18N.getLang() === 'en';
+    if (filterToggle && plpLayout) {
+      const open = plpLayout.classList.contains('filters-open');
+      filterToggle.textContent = open ? (isEn ? 'HIDE FILTERS' : 'OCULTAR FILTROS') : (isEn ? 'SHOW FILTERS' : 'MOSTRAR FILTROS');
+    }
+    const sortEl = document.getElementById('catalog-sort-select');
+    if (sortEl && sortEl.options.length >= 3) {
+      sortEl.options[0].textContent = isEn ? 'SORT: FEATURED' : 'ORDENAR: DESTACADOS';
+      sortEl.options[1].textContent = isEn ? 'PRICE: LOW TO HIGH' : 'PRECIO: MENOR A MAYOR';
+      sortEl.options[2].textContent = isEn ? 'PRICE: HIGH TO LOW' : 'PRECIO: MAYOR A MENOR';
+    }
+    const clearBtn = document.getElementById('end-clear-filters');
+    if (clearBtn) clearBtn.textContent = isEn ? 'CLEAR FILTERS' : 'LIMPIAR FILTROS';
+    applyFilters();
   });
 }
