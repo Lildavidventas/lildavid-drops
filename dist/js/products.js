@@ -67,9 +67,9 @@ const inventory=[
 {group:'J',category:'Jordan Hybrid / Otros',name:'Jordan Son Of Mars Low “Grey Cement”',sizes:'40.5 / 41 / 41.5 / 42 / 42.5',price:832,audience:'Unisex',image:'productos/580603-006/01-lateral.webp',sku:'580603-006',source:'https://stockx.com/air-jordan-son-of-mars-low-grey-cement',note:''},
 {group:'J',category:'Jordan Hybrid / Otros',name:'Jordan Son Of Mars Low “Grey Cement” GS',sizes:'35 / 36 / 37 / 38 / 39',price:711,audience:'Unisex',image:'productos/IR0519-006/01-lateral.jpg',sku:'IR0519-006',source:'https://stockx.com/air-jordan-son-of-mars-low-grey-cement-gs',note:''},
 {group:'J',category:'Jordan Retro 3',name:'Air Jordan 3 Retro TEX “Lola Bunny”',sizes:'35 / 36 / 37 / 38 / 39 / 40',price:815,audience:'Mujer',image:'productos/IZ1694-600/01-lateral.webp',sku:'IZ1694-600',source:'https://stockx.com/air-jordan-3-retro-tex-starfish-womens',note:''},
-{group:'J',category:'Nike Mind',name:'Nike Mind 001 “Black Chrome”',sizes:'36–43',price:600,audience:'Hombre',image:'productos/HQ4307-001/01-lateral.webp',sku:'HQ4307-001',source:'https://stockx.com/nike-mind-001-slide-black-chrome',note:''},
-{group:'J',category:'Nike Mind',name:'Nike Mind 001 “Light Smoke Grey”',sizes:'36–43',price:600,audience:'Hombre',image:'productos/HQ4307-003/01-lateral.webp',sku:'HQ4307-003',source:'https://stockx.com/nike-mind-001-slide-light-smoke-grey',note:''},
-{group:'K',category:'Nike Mind',name:'Nike Mind 001 “Black Chrome” Womens',sizes:'36–43',price:600,audience:'Mujer',image:'productos/HQ4309-001/01-lateral.webp',sku:'HQ4309-001',source:'https://stockx.com/nike-mind-001-slide-black-chrome-womens',note:''}
+{group:'J',category:'Nike Mind',name:'Nike Mind 001 “Black Chrome”',sizes:'40 / 41 / 42',price:600,audience:'Hombre',image:'productos/HQ4307-001/01-lateral.webp',sku:'HQ4307-001',source:'https://stockx.com/nike-mind-001-slide-black-chrome',note:''},
+{group:'J',category:'Nike Mind',name:'Nike Mind 001 “Light Smoke Grey”',sizes:'40 / 41 / 42',price:600,audience:'Hombre',image:'productos/HQ4307-003/01-lateral.webp',sku:'HQ4307-003',source:'https://stockx.com/nike-mind-001-slide-light-smoke-grey',note:''},
+{group:'K',category:'Nike Mind',name:'Nike Mind 001 “Black Chrome” Womens',sizes:'40 / 41 / 42',price:600,audience:'Mujer',image:'productos/HQ4309-001/01-lateral.webp',sku:'HQ4309-001',source:'https://stockx.com/nike-mind-001-slide-black-chrome-womens',note:''}
 ];
 // Códigos, enlaces y observaciones tomados exclusivamente de SNKRS (1).xlsx.
 const spreadsheetMetadata=[
