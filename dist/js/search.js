@@ -1,7 +1,6 @@
 (()=>{
   const WHATSAPP_CONTACTS=[
-    {label:'USA (Drop & Direct)',number:'13017933122',display:'+1 (301) 793-3122'},
-    {label:'Perú (Stock Local)',number:'51940640679',display:'+51 940 640 679'}
+    {label:'Perú (WhatsApp Directo)',number:'51940640679',display:'+51 940 640 679'}
   ];
 
   const getT = () => (window.RITMO_I18N && window.RITMO_I18N.getT()) || {
@@ -17,13 +16,8 @@
   };
 
   const openPicker=message=>{
-    const radar=document.querySelector('.whatsapp-radar');
-    if(!radar)return;
     const defaultMsg = getT().whatsapp.defaultMsg;
-    radar.dataset.message=message||defaultMsg;
-    radar.classList.add('is-open');
-    radar.querySelector('.whatsapp-radar-toggle')?.setAttribute('aria-expanded','true');
-    radar.querySelector('.whatsapp-radar-toggle')?.focus();
+    openContact('51940640679', message || defaultMsg);
   };
   window.openWhatsAppPicker=openPicker;
 
@@ -63,7 +57,7 @@
   const renderRadarMenu=(radar,t)=>{
     const menu=radar.querySelector('.whatsapp-radar-menu');
     if(!menu)return;
-    menu.innerHTML=`<b>${t.whatsapp.support}</b>${WHATSAPP_CONTACTS.map((contact,i)=>`<button type="button" data-whatsapp-number="${contact.number}"><strong>${i===0?t.whatsapp.usaLabel:t.whatsapp.peLabel}</strong><small>${contact.display}</small></button>`).join('')}`;
+    menu.innerHTML=`<b>${t.whatsapp.support}</b>${WHATSAPP_CONTACTS.map(contact=>`<button type="button" data-whatsapp-number="${contact.number}"><strong>Perú (Stock Local)</strong><small>${contact.display}</small></button>`).join('')}`;
     menu.querySelectorAll('[data-whatsapp-number]').forEach(button=>button.addEventListener('click',()=>openContact(button.dataset.whatsappNumber,radar.dataset.message)));
   };
 

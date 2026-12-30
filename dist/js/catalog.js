@@ -44,13 +44,9 @@
       { href: 'tiendas.html', label: en ? 'STORES' : 'TIENDAS' }
     ];
 
-    const topMarquee = en
-      ? ['SHIPPING ACROSS PERÚ & USA DIRECT IMPORT', '100% AUTHENTIC DEADSTOCK SNEAKERS', 'ORDER DIRECTLY VIA WHATSAPP']
-      : ['ENVÍOS A TODO EL PERÚ · IMPORTACIÓN DIRECTA USA', 'ZAPATILLAS 100% AUTÉNTICAS EN CAJA ORIGINAL', 'PEDIDOS DIRECTOS POR WHATSAPP'];
+    const topMarquee = ['ENVÍOS A TODO EL PERÚ', 'ZAPATILLAS 100% AUTÉNTICAS EN CAJA ORIGINAL', 'PEDIDOS DIRECTOS POR WHATSAPP'];
 
-    const bottomMarquee = en
-      ? ['THE REAL ARCHIVE', '100% AUTHENTIC', 'JORDAN & NIKE']
-      : ['LA VERDADERA MERCA', '100% AUTÉNTICO', 'JORDAN & NIKE'];
+    const bottomMarquee = ['LA VERDADERA MERCA', '100% AUTÉNTICO', 'JORDAN & NIKE'];
 
     const siteHeader = document.getElementById('site-header');
     if (siteHeader) {
@@ -74,11 +70,7 @@
                   </button>
                 </form>
               </div>
-              <div class="mf-lang-pills" role="group" aria-label="Language & Currency">
-                <button type="button" class="mf-lang-pill ${!en ? 'active' : ''}" data-lang-btn="es">PE · S/</button>
-                <button type="button" class="mf-lang-pill ${en ? 'active' : ''}" data-lang-btn="en">US · $</button>
-              </div>
-              <button type="button" class="mf-menu-btn" id="mf-mobile-menu-btn" aria-label="${en ? 'Menu' : 'Menú'}">
+              <button type="button" class="mf-menu-btn" id="mf-mobile-menu-btn" aria-label="Menú">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
               </button>
             </div>
@@ -113,17 +105,12 @@
             </div>
             <div class="mf-footer-col mf-footer-center">
               <img src="assets/logo.png?v=20261206" alt="Lil David" />
-              <span style="font-size:12px;color:#AAAAAA;">${en ? 'Direct Concierge · USA & Perú' : 'Atención Directa · USA & Perú'}</span>
+              <span style="font-size:12px;color:#AAAAAA;">Atención Directa · Perú</span>
               <a href="https://wa.me/51940640679" target="_blank" rel="noopener" class="mf-footer-phone">+51 940-640-679</a>
-              <a href="https://wa.me/13017933122" target="_blank" rel="noopener" style="font-size:12px;color:#CCCCCC;">USA: +1 (301) 793-3122</a>
             </div>
             <div class="mf-footer-col">
-              <h4>${en ? 'CURRENCY & LANGUAGE' : 'IDIOMA Y MONEDA'}</h4>
-              <div class="mf-lang-pills" role="group" aria-label="Language & Currency" style="margin-bottom:14px;">
-                <button type="button" class="mf-lang-pill ${!en ? 'active' : ''}" data-lang-btn="es">PE · PEN (S/)</button>
-                <button type="button" class="mf-lang-pill ${en ? 'active' : ''}" data-lang-btn="en">US · USD ($)</button>
-              </div>
-              <p style="margin:0;font-size:12px;color:#888888;">${en ? '100% Authentic Deadstock Sneakers in original box.' : 'Zapatillas 100% auténticas nuevas en caja original.'}</p>
+              <h4>GARANTÍA Y ENVÍOS</h4>
+              <p style="margin:0;font-size:12px;color:#AAAAAA;line-height:1.6;">Zapatillas 100% auténticas nuevas en caja original. Envíos coordinados a todo el Perú.</p>
             </div>
           </div>
           <div class="mf-footer-bottom">

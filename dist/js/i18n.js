@@ -209,45 +209,31 @@
     }
   };
 
-  // Get current language from localStorage or default to 'es'
-  let currentLang = 'es';
+  // Fuerza siempre español y Soles (S/)
+  const currentLang = 'es';
   try {
     if (typeof localStorage !== 'undefined') {
-      currentLang = localStorage.getItem(STORAGE_KEY) || 'es';
+      localStorage.setItem(STORAGE_KEY, 'es');
     }
-  } catch (e) {
-    currentLang = 'es';
-  }
-  if (!translations[currentLang]) currentLang = 'es';
+  } catch (e) {}
 
   function getLang() {
-    return currentLang;
+    return 'es';
   }
 
   function getT() {
-    return translations[currentLang];
+    return translations.es;
   }
 
   function formatPrice(penValue) {
     if (penValue === null || penValue === undefined) {
       return getT().catalog.inquire;
     }
-    if (currentLang === 'en') {
-      const usd = Math.round(penValue * 0.27);
-      return `$ ${usd.toLocaleString('en-US')}`;
-    }
     return `S/ ${penValue.toLocaleString('es-PE')}`;
   }
 
-  function setLanguage(lang) {
-    if (!translations[lang] || lang === currentLang) return;
-    currentLang = lang;
-    try {
-      if (typeof localStorage !== 'undefined') {
-        localStorage.setItem(STORAGE_KEY, lang);
-      }
-    } catch (e) {}
-    window.dispatchEvent(new CustomEvent('languagechange', { detail: { lang } }));
+  function setLanguage() {
+    // Solo español
   }
 
   window.RITMO_I18N = {
